@@ -16,7 +16,7 @@ export function createSavedCard(record, text, locale) {
   link.className = "button button-small";
   link.href = `/preview.html?id=${encodeURIComponent(record.id)}`;
   link.textContent = text["saved.open"];
-  actions.append(link, actionButton("duplicate", record, text), actionButton("delete", record, text));
+  actions.append(link, actionButton("delete", record, text));
   item.append(heading, meta, updated, actions);
   return item;
 }

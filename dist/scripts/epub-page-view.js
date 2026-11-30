@@ -29,13 +29,14 @@ export function renderEpubPlanView(state, dictionary = currentMessages(), prepar
   const plan = preparedPlan === undefined
     ? (hasSections ? prepareEpubPlan(result.book, form) : null)
     : preparedPlan;
-  const errorKey = state.errorKey || state.sectionErrorKey || plan?.errorKey ||
+  const validationError = state.errorKey || state.sectionErrorKey || plan?.errorKey ||
     (state.storageFailed ? "epub.error.storageFailed" : "");
+  const errorKey = validationError || state.sourceErrorKey;
   nodes.error.hidden = !errorKey;
   nodes.error.textContent = errorKey ? dictionary[errorKey] : "";
   refreshPageEstimateHints(result.book, nodes.sections, dictionary);
   renderEpubPlan(result, plan, nodes, dictionary);
-  nodes.continueButton.disabled = Boolean(errorKey);
+  nodes.continueButton.disabled = Boolean(validationError) || state.continuing;
   return plan;
 }
 

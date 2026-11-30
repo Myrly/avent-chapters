@@ -8,6 +8,10 @@ export function makeDeflatedZip(entries) {
   return makeZip(entries, true);
 }
 
+export function makeMixedZip(entries) {
+  return makeZip(entries, (name) => name !== "mimetype");
+}
+
 function makeZip(entries, deflated) {
   const localParts = [];
   const centralParts = [];
@@ -15,13 +19,14 @@ function makeZip(entries, deflated) {
   for (const [name, text] of entries) {
     const nameBytes = new TextEncoder().encode(name);
     const content = new TextEncoder().encode(text);
-    const compressed = deflated ? deflateRawSync(content) : content;
+    const useDeflate = typeof deflated === "function" ? deflated(name) : deflated;
+    const compressed = useDeflate ? deflateRawSync(content) : content;
     const checksum = crc32(content);
     const local = new Uint8Array(30);
     write32(local, 0, 0x04034b50);
     write16(local, 4, 20);
     write16(local, 6, 0x800);
-    write16(local, 8, deflated ? 8 : 0);
+    write16(local, 8, useDeflate ? 8 : 0);
     write16(local, 26, nameBytes.length);
     write32(local, 14, checksum);
     write32(local, 18, compressed.length);
@@ -33,7 +38,7 @@ function makeZip(entries, deflated) {
     write16(central, 4, 20);
     write16(central, 6, 20);
     write16(central, 8, 0x800);
-    write16(central, 10, deflated ? 8 : 0);
+    write16(central, 10, useDeflate ? 8 : 0);
     write32(central, 16, checksum);
     write32(central, 20, compressed.length);
     write32(central, 24, content.length);

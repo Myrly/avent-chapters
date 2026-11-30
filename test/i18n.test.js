@@ -34,6 +34,8 @@ test("all current view translation keys exist in both dictionaries", async () =>
     "../src/views/index.ejs",
     "../src/views/manual.ejs",
     "../src/views/preview.ejs",
+    "../src/views/design.ejs",
+    "../src/views/partials/divider-design.ejs",
     "../src/views/epub.ejs",
     "../src/views/divisions.ejs",
   ];
@@ -45,7 +47,7 @@ test("all current view translation keys exist in both dictionaries", async () =>
       .map((match) => match[1])
       .filter((key) => !key.includes("<%")),
   );
-  keys.push("title.home", "title.manual", "title.preview", "title.epub", "title.divisions");
+  keys.push("title.home", "title.manual", "title.preview", "title.epub", "title.divisions", "title.design");
   for (const key of keys) {
     assert.ok(messages.fr[key], `Missing French translation: ${key}`);
     assert.ok(messages.en[key], `Missing English translation: ${key}`);

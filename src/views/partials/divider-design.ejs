@@ -1,0 +1,29 @@
+<section class="divider-design" data-divider-design aria-labelledby="divider-design-title">
+  <h2 id="divider-design-title" data-i18n="design.title">Images de fond</h2>
+  <p data-i18n="design.temporary">Enregistrez le design pour le retrouver plus tard. Les images ne figurent pas encore sur les cartes imprimées.</p>
+  <p data-i18n="design.cycle_help">Avec plusieurs images, elles alternent d'une carte à l'autre dans l'ordre de sélection.</p>
+  <h3 data-i18n="design.gallery">Galerie d'images</h3>
+  <p data-divider-gallery-status role="status" data-i18n="design.loading">Chargement de la galerie...</p>
+  <div class="divider-gallery" data-divider-gallery></div>
+  <label class="form-field divider-upload">
+    <span data-i18n="design.upload">Importer des images PNG</span>
+    <input type="file" accept=".png,image/png" multiple data-divider-upload>
+  </label>
+  <p class="status-error" data-divider-error role="alert" hidden></p>
+  <h3 data-i18n="design.selected_title">Images sélectionnées</h3>
+  <p data-divider-selected-empty data-i18n="design.selected_none">Aucune image sélectionnée : les cartes auront un fond uni.</p>
+  <ol class="divider-selected" data-divider-selected></ol>
+  <label class="form-field divider-transparency">
+    <span data-i18n="design.transparency">Transparence du motif et du numéro</span>
+    <input type="range" min="0" max="100" step="1" value="0" data-divider-transparency>
+  </label>
+  <output data-divider-percentage>0 %</output>
+  <label class="form-field divider-color">
+    <span data-i18n="design.color">Couleur du motif et du numéro</span>
+    <input type="color" value="#000000" data-divider-color>
+  </label>
+  <button class="button button-secondary button-small" type="button" data-color-reset data-i18n="design.color_reset">Rétablir la couleur automatique</button>
+  <p class="status-error" data-color-error role="alert" hidden data-i18n="design.color_failed">Impossible de calculer la couleur automatique.</p>
+  <button class="button" type="button" data-design-save data-i18n="design.save">Enregistrer le design</button>
+  <p class="status-message" data-design-status role="status" hidden></p>
+</section>

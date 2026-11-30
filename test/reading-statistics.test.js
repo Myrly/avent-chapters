@@ -29,3 +29,17 @@ test("rejects empty or invalid page ranges", () => {
     { day: 1, startPage: 8, endPage: 7 },
   ]), RangeError);
 });
+
+test("estimates daily pages evenly for an unsplit multi-day chapter", () => {
+  const days = [
+    { day: 1, startPage: 1, endPage: 20, groupStartDay: 1, groupEndDay: 1 },
+    ...[2, 3, 4].map((day) => ({
+      day, startPage: 21, endPage: 80, groupStartDay: 2, groupEndDay: 4,
+    })),
+  ];
+  const result = calculateReadingStatistics(days);
+  assert.equal(result.average, 20);
+  assert.equal(result.minimum, 20);
+  assert.equal(result.maximum, 20);
+  assert.deepEqual(result.maximumDays, [1, 2, 3, 4]);
+});

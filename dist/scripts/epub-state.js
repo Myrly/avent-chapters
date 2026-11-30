@@ -43,10 +43,10 @@ export function storeEpubDraft(result, form) {
   }
 }
 
-export function storeEpubPreview(book) {
+export function storeEpubPreview(book, identity = {}) {
   try {
     sessionStorage.removeItem("livrent.manual-preview");
-    sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({ book }));
+    sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({ book, ...identity }));
     return true;
   } catch (error) {
     console.error("Unable to prepare the EPUB preview in this tab:", error);

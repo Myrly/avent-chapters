@@ -40,6 +40,9 @@ export function parseManualBook(input, { confirmDuplicates = false } = {}) {
   const dayCount = divisionMode === "pagesPerDay"
     ? deriveDayCountFromPages(totalPages, storyStartPage, pagesPerDayGoal)
     : requestedDayCount;
+  if (dayCount > totalPages - storyStartPage + 1) {
+    return { book: null, issues: [{ code: "tooManyDays", field: "dayCount" }], duplicatePages };
+  }
   const normalized = normalizeSections(uniqueSections).map((section) =>
     createSection(section),
   );

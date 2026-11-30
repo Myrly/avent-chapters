@@ -30,3 +30,5 @@ Ignored EPUB sections remain visible in a muted gray treatment with their title 
 Reading-plan statistics use the existing pink palette, strong ink borders, and offset shadow. Day tooltips for median/extreme values must be available on hover and keyboard focus.
 
 The centered main content can grow to 1200px on wide displays, but should remain viewport-relative on small screens with no horizontal scrolling.
+
+Keep space between wrapped controls, their offset shadows, and adjacent text or action groups. Long book and section names should wrap rather than overflow.

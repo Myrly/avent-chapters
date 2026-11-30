@@ -1,4 +1,5 @@
 import { renderEpubSections, refreshPageEstimateHints } from "./epub-section-view.js";
+import { formatSpan, renderGroupedDays, sectionNames } from "./grouped-days.js";
 
 export { renderEpubSections, refreshPageEstimateHints };
 
@@ -14,18 +15,21 @@ export function renderEpubPlan(result, plan, nodes, dictionary) {
   nodes.continueButton.hidden = !sections.length || nodes.plan.hidden;
   if (nodes.plan.hidden) return;
 
-  for (const day of plan.days) {
-    const item = document.createElement("li");
-    const section = day.sectionTitle || dictionary["epub.beginning"];
+  renderGroupedDays(nodes.days, plan.days, (day, duration) => {
+    const section = sectionNames(day, dictionary["epub.beginning"]);
     const key = day.startPage === null
       ? "epub.day_start_text"
       : day.startPageIsExact
         ? "epub.day_start_exact"
         : "epub.day_start_page";
-    item.textContent = dictionary[key]
+    if (duration > 1) {
+      const spanKey = day.startPage === null ? "preview.span_epub_text"
+        : day.startPageIsExact ? "preview.span_epub_exact" : "preview.span_epub_estimated";
+      return formatSpan(day, dictionary, spanKey, dictionary["epub.beginning"]);
+    }
+    return dictionary[key]
       .replace("{day}", String(day.day))
       .replace("{page}", String(day.startPage ?? ""))
       .replace("{section}", section);
-    nodes.days.append(item);
-  }
+  });
 }

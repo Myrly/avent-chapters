@@ -1,0 +1,26 @@
+export const epubDownloadMessages = {
+  fr: {
+    "design.epub_cancel": "Annuler la génération",
+    "design.epub_cancelled": "Génération annulée. Le traitement en cours peut encore se terminer avant une nouvelle tentative.",
+    "design.epub_download": "Télécharger l'EPUB",
+    "design.epub_download_started": "Le téléchargement a été demandé. Le navigateur ne peut pas confirmer son enregistrement.",
+    "design.epub_confirm_help": "Après avoir vérifié que le fichier est enregistré, vous pouvez supprimer l'original conservé sur cet appareil. Sans lui, ce plan ne pourra plus générer un EPUB.",
+    "design.epub_confirm": "Fichier enregistré : supprimer l'original",
+    "design.epub_keep": "Conserver l'original",
+    "design.epub_source_kept": "L'original reste conservé pour ce plan.",
+    "design.epub_source_removed": "L'original conservé sur cet appareil a été supprimé. Pour générer à nouveau un EPUB, créez un nouveau plan depuis l'original.",
+    "design.epub_cleanup_failed": "Impossible de confirmer la suppression de l'original, ou le plan a changé. Vérifiez le plan avant de réessayer.",
+  },
+  en: {
+    "design.epub_cancel": "Cancel generation",
+    "design.epub_cancelled": "Generation cancelled. Processing may still need to finish before you can retry.",
+    "design.epub_download": "Download EPUB",
+    "design.epub_download_started": "The download was requested. The browser cannot confirm it was saved.",
+    "design.epub_confirm_help": "After verifying the file was saved, you can delete the original stored on this device. Without it, this plan cannot generate another EPUB.",
+    "design.epub_confirm": "File saved: delete original",
+    "design.epub_keep": "Keep original",
+    "design.epub_source_kept": "The original remains stored for this plan.",
+    "design.epub_source_removed": "The original stored on this device was removed. To generate another EPUB, create a new plan from the original.",
+    "design.epub_cleanup_failed": "The original could not be confirmed removed, or the plan changed. Check the plan before retrying.",
+  },
+};

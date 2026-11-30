@@ -6,9 +6,13 @@ const CENTRAL_SIGNATURE = 0x02014b50;
 const MAX_ENTRIES = 10000;
 
 export function readZipDirectory(view) {
+  return readZipDirectoryInfo(view).entries;
+}
+
+export function readZipDirectoryInfo(view) {
   const endOffset = findEndRecord(view);
   const directory = readDirectoryBounds(view, endOffset);
-  return readEntries(view, directory.offset, directory.count, directory.end);
+  return { entries: readEntries(view, directory.offset, directory.count, directory.end), ...directory };
 }
 
 function findEndRecord(view) {

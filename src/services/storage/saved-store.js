@@ -99,6 +99,16 @@ export function createSavedStore({ local, session, cookies, generateId = createS
       });
       return { ...result, savedId };
     },
+    update(id, changes) {
+      const current = read();
+      if (current.blocked) return current;
+      const record = current.records.find((item) => item.id === id);
+      if (!record) return { ...current, missing: true };
+      const updated = { ...record, ...changes, id, book: record.book };
+      if (!isValidSavedRecord(updated)) throw new RangeError("Invalid saved division update");
+      const result = write(current.records.map((item) => item.id === id ? updated : item), current.mode);
+      return { ...current, ...result, record: updated };
+    },
     remove(id) {
       return change((records) => records.filter((record) => record.id !== id));
     },

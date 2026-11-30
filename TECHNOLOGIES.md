@@ -7,7 +7,8 @@ This file lists the project's selected technologies and their expected use. Ask 
 - **EJS** — build-time templates compiled into static HTML; not rendered by the server at request time.
 - **Node.js built-in `node:http`** — serves the generated `dist/` directory over HTTP. No web framework or application backend is used.
 - **PNG** — built-in and user-uploaded divider artwork, composited in the browser and embedded in generated EPUB/PDF output.
-- **IndexedDB** — browser-local storage for custom divider image blobs; cookies and localStorage must not contain image bytes.
+- **SVG and canvas** — a monochrome SVG overlay is recolored in the browser; canvas samples local artwork to choose an automatic contrasting color.
+- **IndexedDB** — browser-local storage for custom divider image blobs and original EPUB files associated with persistent saved divisions; cookies and localStorage must not contain these bytes.
 
 Localization uses in-project translation dictionaries and the browser's `lang` cookie; do not add a localization library unless a future requirement justifies it.
 

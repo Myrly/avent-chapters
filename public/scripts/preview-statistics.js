@@ -9,6 +9,9 @@ export function renderPlanStatistics(book, days, text) {
   unavailable.hidden = !needsPrintPages;
   if (needsPrintPages) return;
 
+  const estimate = document.querySelector("[data-preview-statistics-estimate]");
+  estimate.hidden = !days.some((day) => day.groupEndDay > day.groupStartDay);
+  estimate.textContent = text["preview.stats.group_estimate"];
   const statistics = calculateReadingStatistics(days);
   const number = new Intl.NumberFormat(document.documentElement.lang, {
     maximumFractionDigits: 1,

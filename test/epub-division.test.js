@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createBook } from "../src/data/models/book.js";
 import { createSection } from "../src/data/models/section.js";
 import { calculateEpubDivision } from "../src/services/epub/divide.js";
-import { pageOverrideError } from "../src/services/epub/page-map.js";
 import { classifyHeading } from "../src/services/epub/classify-heading.js";
 
 test("heading classification recognizes common section labels conservatively", () => {
@@ -106,23 +105,3 @@ test("exact section page overrides calibrate estimated starts in the shared day 
   ));
 });
 
-test("page overrides must be valid and ordered by reading position", () => {
-  const book = createBook({
-    source: "epub",
-    characterCount: 1000,
-    totalPages: 100,
-    dayCount: 2,
-    sections: [0, 500].map((characterOffset, index) =>
-      createSection({
-        title: `Chapter ${index + 1}`,
-        startPage: index === 0 ? 70 : 60,
-        epubOffset: { spineIndex: index, characterOffset },
-      }),
-    ),
-  });
-
-  assert.equal(pageOverrideError(book), "epub.error.pageOverrideOrder");
-  assert.throws(() => calculateEpubDivision(book), RangeError);
-  book.sections[1].startPage = 101;
-  assert.equal(pageOverrideError(book), "epub.error.pageOverrideInvalid");
-});

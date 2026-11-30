@@ -2,6 +2,7 @@ import { setupDivisionGoalMode } from "./manual-division-mode.js";
 import { deriveDayCountFromPages } from "./domain/services/calculation/page-goal.js";
 import { calculateEpubDivision } from "./domain/services/epub/divide.js";
 import { pageOverrideError } from "./domain/services/epub/page-map.js";
+import { InsufficientReadingUnitsError } from "./domain/services/calculation/grouped-division.js";
 
 export function bindEpubGoalControls(form, onChange) {
   setupDivisionGoalMode(form, onChange);
@@ -54,6 +55,7 @@ export function prepareEpubPlan(book, form) {
     days = calculateEpubDivision(book);
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
+    if (error instanceof InsufficientReadingUnitsError) return { errorKey: "epub.error.tooManyDays" };
     return { errorKey: "epub.error.invalidPlan" };
   }
   return {

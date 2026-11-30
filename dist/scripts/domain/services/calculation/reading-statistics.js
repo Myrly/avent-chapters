@@ -9,7 +9,11 @@ export function calculateReadingStatistics(days) {
         day.endPage < day.startPage) {
       throw new RangeError("Reading statistics require valid inclusive page ranges");
     }
-    return { day: day.day, pages: day.endPage - day.startPage + 1 };
+    const duration = (day.groupEndDay ?? day.day) - (day.groupStartDay ?? day.day) + 1;
+    if (!Number.isSafeInteger(duration) || duration < 1) {
+      throw new RangeError("Reading statistics require valid day groups");
+    }
+    return { day: day.day, pages: (day.endPage - day.startPage + 1) / duration };
   });
   const sorted = [...entries].sort((a, b) => a.pages - b.pages || a.day - b.day);
   const middle = Math.floor(sorted.length / 2);

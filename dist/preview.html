@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/forms.css">
     <link rel="stylesheet" href="/styles/preview.css">
+    <link rel="stylesheet" href="/styles/divider-design.css">
     <link rel="stylesheet" href="/styles/divisions.css">
     <script type="module" src="/scripts/i18n.js"></script>
   </head>
@@ -42,8 +43,21 @@
     <p class="status-message" data-saved-status role="status" hidden></p>
     <p class="status-message" data-preview-note hidden></p>
     <p class="status-message" data-preview-duplicates hidden></p>
+    <form class="preview-edit" data-preview-edit>
+      <h2 data-i18n="preview.edit_title">Modifier le nombre de jours</h2>
+      <label class="form-field"><span data-i18n="manual.day_count">Nombre de jours</span>
+        <input type="number" name="dayCount" min="1" step="1" required>
+      </label>
+      <div class="action-row">
+        <button class="button" type="submit" data-i18n="preview.regenerate">Recalculer</button>
+        <button class="button button-secondary" type="button" data-preview-save data-i18n="preview.save" disabled>Enregistrer les modifications</button>
+      </div>
+      <p class="status-error" data-preview-edit-error role="alert" hidden></p>
+      <p class="status-message" data-preview-edit-status role="status" hidden></p>
+    </form>
     <section class="plan-statistics" data-preview-statistics hidden aria-labelledby="preview-statistics-title">
       <h2 id="preview-statistics-title" data-i18n="preview.stats.title">Reading plan statistics</h2>
+      <p data-preview-statistics-estimate hidden></p>
       <dl class="plan-statistics-grid">
         <div><dt data-i18n="preview.stats.average">Average pages per day</dt><dd><span data-preview-stat="average"></span></dd></div>
         <div><dt data-i18n="preview.stats.median">Median pages per day</dt><dd><span data-preview-stat="median"></span></dd></div>
@@ -53,6 +67,10 @@
     </section>
     <p class="status-message" data-preview-statistics-unavailable data-i18n="preview.stats.unavailable" hidden></p>
     <ol class="division-list" data-preview-days></ol>
+    <div class="action-row">
+      <a class="button" href="/design.html" data-preview-design data-i18n="preview.design">Créer les cartes</a>
+    </div>
+    <p class="status-message" data-preview-design-note data-i18n="preview.design_save_first" hidden>Enregistrez vos modifications pour créer les cartes.</p>
   </div>
   <div class="action-row">
     <a class="button" href="/manual.html" data-preview-back data-i18n="preview.back">Modifier les données</a>
@@ -60,6 +78,14 @@
     <a class="button button-secondary" href="/index.html" data-i18n="common.home">Retour à l'accueil</a>
   </div>
 </section>
+<dialog class="preview-dialog" data-preview-dialog aria-labelledby="preview-detail-title">
+  <h2 id="preview-detail-title" data-i18n="preview.detail_title">Détails du découpage</h2>
+  <p data-preview-detail-summary></p>
+  <p data-preview-detail-actual></p>
+  <p data-preview-detail-note hidden></p>
+  <ul data-preview-detail-targets></ul>
+  <button class="button button-secondary" type="button" data-preview-dialog-close data-i18n="preview.close">Fermer</button>
+</dialog>
 <script type="module" src="/scripts/preview.js"></script>
 </main>
     <footer class="site-footer">

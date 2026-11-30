@@ -1,4 +1,6 @@
 import { calculateBookDivision } from "../calculation/book-division.js";
+import { InsufficientReadingUnitsError } from "../calculation/grouped-division.js";
+import { isValidDesign } from "./divider-design-validation.js";
 
 export function isValidSavedRecord(record) {
   const book = record?.book;
@@ -20,10 +22,12 @@ export function isValidSavedRecord(record) {
       (book.totalPages !== null && (!Number.isSafeInteger(book.totalPages) || book.totalPages < 1)))) {
     return false;
   }
+  if (record.design !== undefined && !isValidDesign(record.design)) return false;
   try {
     return calculateBookDivision(book).length === book.dayCount;
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
+    if (error instanceof InsufficientReadingUnitsError) return true;
     return false;
   }
 }

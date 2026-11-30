@@ -72,3 +72,14 @@ test("preserves unsupported collection and individual record versions", () => {
     assert.equal(local.getItem(KEY), raw);
   }
 });
+
+test("preserves legacy saved plans whose day count now exceeds the page count", () => {
+  const { local, store } = setup();
+  const legacy = record("legacy");
+  legacy.book.totalPages = 2;
+  legacy.book.dayCount = 3;
+  const raw = collection([legacy]);
+  local.setItem(KEY, raw);
+  assert.deepEqual(store.clean().records, [legacy]);
+  assert.equal(local.getItem(KEY), raw);
+});

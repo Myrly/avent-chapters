@@ -21,7 +21,7 @@ test("buildEvenTargets creates 24 starts across a book", () => {
   const targets = buildEvenTargets(480, 24);
   assert.equal(targets.length, 24);
   assert.equal(targets[0], 1);
-  assert.equal(targets.at(-1), 460);
+  assert.equal(targets.at(-1), 461);
 });
 
 test("chooseBoundary uses least distance and lowest page tie-break", () => {
@@ -62,19 +62,19 @@ test("division includes pages before the first listed section", () => {
   assert.equal(days[0].endPage, 34);
 });
 
-test("one-day and too-many-chapter cases stay deterministic", () => {
+test("one-day plans and requests exceeding the page count are handled", () => {
   const oneDay = calculateDivision(createBook({ totalPages: 100, dayCount: 1 }));
   assert.equal(oneDay.length, 1);
   assert.equal(oneDay[0].endPage, 100);
 
-  const many = calculateDivision(createBook({
+  const many = createBook({
     totalPages: 20,
     dayCount: 30,
     sections: [1, 2, 3, 4].map((page) =>
       createSection({ startPage: page, title: `Chapter ${page}` }),
     ),
-  }));
-  assert.equal(many.length, 30);
+  });
+  assert.throws(() => calculateDivision(many), /exceeds the readable units/);
 });
 
 test("duplicate, out-of-range, and invalid targets are handled", () => {
@@ -94,7 +94,7 @@ test("duplicate, out-of-range, and invalid targets are handled", () => {
 
 test("calculated starts never move backwards", () => {
   const book = createBook({
-    totalPages: 20,
+    totalPages: 40,
     dayCount: 30,
     sections: [1, 2, 3, 4].map((page) =>
       createSection({ startPage: page, title: `Chapter ${page}` }),

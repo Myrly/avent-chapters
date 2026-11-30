@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/forms.css">
     <link rel="stylesheet" href="/styles/preview.css">
+    <link rel="stylesheet" href="/styles/divider-design.css">
     <link rel="stylesheet" href="/styles/divisions.css">
     <script type="module" src="/scripts/i18n.js"></script>
   </head>
@@ -65,7 +66,7 @@
       <span data-i18n="epub.file_label">Fichier EPUB</span>
       <input name="epubFile" type="file" accept=".epub,application/epub+zip" required>
     </label>
-    <p class="status-message" data-i18n="epub.privacy">Le fichier ne quitte jamais votre navigateur.</p>
+    <p class="status-message" data-i18n="epub.privacy">Le fichier ne quitte jamais votre navigateur. L'original est enregistré localement jusqu'à confirmation après téléchargement ou suppression du plan.</p>
     <button class="button" type="submit" data-i18n="epub.parse">Analyser le livre</button>
   </form>
   <p class="status-error" data-epub-error role="alert" aria-live="assertive" hidden></p>

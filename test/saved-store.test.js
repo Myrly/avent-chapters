@@ -29,7 +29,7 @@ function record(id, title = "A book") {
   };
 }
 
-test("saves, reloads, duplicates and deletes records without cookie book details", () => {
+test("saves, reloads, and deletes records without cookie book details", () => {
   const { local, session, cookies, store } = setup();
   store.save(record("first", "Private title"));
   store.save(record("second", "Private title"));
@@ -80,4 +80,24 @@ test("warns when cookies are blocked without losing locally saved records", () =
   assert.equal(store.save(record("cookie-blocked")).warning, true);
   assert.equal(store.read().records[0].id, "cookie-blocked");
   assert.equal(store.read().warning, true);
+});
+
+test("updates design metadata without changing the saved book and preserves it on plan edits", () => {
+  const { store } = setup();
+  store.save(record("design-plan"));
+  const design = {
+    version: 1, transparency: 30,
+    selections: [{ type: "preset", id: "autumn.png" }],
+  };
+  const updated = store.update("design-plan", { design, updatedAt: "2026-01-02T00:00:00.000Z" });
+  assert.equal(updated.record.design, design);
+  assert.equal(updated.record.book.title, "A book");
+  assert.equal(store.read().records[0].design.transparency, 30);
+  assert.equal(store.update("missing", { design }).missing, true);
+  assert.throws(() => store.update("design-plan", { design: { ...design, transparency: 101 } }),
+    RangeError);
+  const updatedDesign = { ...design, version: 2, color: "#abcdef", transparency: 40 };
+  store.update("design-plan", { design: updatedDesign });
+  assert.deepEqual(store.read().records[0].design, updatedDesign);
+  assert.throws(() => store.update("design-plan", { design: { ...updatedDesign, color: "red" } }), RangeError);
 });

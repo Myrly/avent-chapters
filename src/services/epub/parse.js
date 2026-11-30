@@ -54,7 +54,7 @@ async function validateMimetype(archive) {
   }
 }
 
-async function readPackagePath(archive, parseXml) {
+export async function readPackagePath(archive, parseXml) {
   if (!archive.has("META-INF/container.xml")) throw new EpubParseError("invalidContainer");
   const document = parseXml(await archive.readText("META-INF/container.xml"), "container.xml");
   const rootfile = elements(document, "rootfile")[0];

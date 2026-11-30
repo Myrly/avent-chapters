@@ -55,7 +55,7 @@
   padding: 0.75rem;
 }
 .section-row legend { font-size: 1rem; }
-.section-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 0.4rem; }
+.section-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
 .story-start-control {
   display: flex;
   width: fit-content;
@@ -81,10 +81,13 @@
 .status-error { color: #8b1738; font-weight: 800; }
 .confirmation-panel { border: 3px solid var(--rose-dark); background: var(--pale); padding: 1rem; }
 .confirmation-label { display: flex; gap: 0.75rem; align-items: start; font-weight: 700; }
-.division-list { display: grid; gap: 0.75rem; padding-left: 2.5rem; }
+.division-list { display: grid; gap: 0.75rem; padding-left: 0; list-style: none; }
 .division-list li { border: 2px solid var(--ink); background: #fff8fb; padding: 0.75rem; }
+.division-list .division-span { display: flex; align-items: center; background: var(--pale); }
 .epub-results { margin-top: 2rem; border-top: 3px solid var(--ink); padding-top: 1rem; }
 .epub-results h2, .epub-results h3 { margin-bottom: 0.5rem; }
+.epub-results > .status-message:not([hidden]), .form-stack ~ .status-message:not(:empty),
+.form-stack ~ .status-error:not(:empty) { margin-top: 1rem; }
 .epub-metadata { display: grid; grid-template-columns: minmax(7rem, auto) minmax(0, 1fr); gap: 0.5rem 1rem; }
 .epub-metadata dt { font-weight: 900; }
 .epub-metadata dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
@@ -100,11 +103,10 @@
   background: #fff8fb;
   padding: 0.65rem;
 }
-.epub-section-title-field { min-width: 0; }
+.epub-section-title-field, .epub-section-page-field { min-width: 0; }
 .epub-section-title-field input { font-weight: 800; }
-.epub-section-page-field { min-width: 0; }
 .epub-section-page-field small { font-size: 0.8rem; }
-.epub-section-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.epub-section-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .epub-section-card .button { margin: 0; }
 .epub-section-card.is-ignored { border-color: #72666b; background: #e6e1e3; color: #645a5e; }
 .epub-section-card.is-ignored .epub-section-title-field input { text-decoration: line-through; }
@@ -113,7 +115,6 @@
 @media (max-width: 700px) {
   .manual-fields, .section-fields { grid-template-columns: 1fr; }
   .section-row { grid-template-columns: 1fr; }
-  .section-actions { align-items: center; }
+  .section-actions, .epub-section-actions { align-items: center; }
   .epub-section-card { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
-  .epub-section-actions { align-items: center; }
 }

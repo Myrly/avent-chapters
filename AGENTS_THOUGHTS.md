@@ -177,3 +177,157 @@
 - Ambiguity: duplicate-ID and storage-recovery policies required clarification and were confirmed by the user. Rating: 6/6.
 - Markdown context: project guidance and prior handoff supplied sufficient storage, localization, and architecture context. Rating: 6/6.
 - Validation: 65 tests pass and the build succeeds. An isolated in-memory check of the built preview verified autosave identity and temporary-warning propagation; browser UI verification was unavailable because the browser could not access the local server or create an isolated context.
+
+## Step 6.0 whole-chapter equitable division
+
+- Replaced the earlier sparse split policy with global least-squares grouping over manual pages or non-ignored EPUB characters. Short consecutive sections can share a day; a single long section can span days without invented internal breaks. The shared day shape retains a record per day and identifies grouped ranges explicitly.
+- Both reading-plan views render multi-day groups as one taller localized row. Page statistics distribute a multi-day chapter's pages evenly as an explicitly labeled estimate. Invalid goals exceeding available pages/characters are rejected; legacy saved plans remain stored.
+- Problem description: the roadmap specified global balancing, but conflicted with the previous sparse split policy. Rating: 5/6.
+- Ambiguity: the user clarified chapter grouping, multi-day presentation, rejection limits, EPUB scope, and estimated statistics. Rating: 6/6.
+- Markdown context: architecture and handoff guidance documented prior behavior but needed updates for the changed policy and future exports. Rating: 5/6.
+- Validation: 74 tests pass, the static build succeeds, and 2,400 seeded cases match an exhaustive optimizer. A 2,000-section fixture verifies coverage and practical execution. Browser UI verification was unavailable because the newly opened browser page handle disappeared; focused DOM tests verify the grouped rows and localization.
+
+## Step 6.1 calculation revisions
+
+- Fixed EPUB section titles disappearing when visible headings share a readable offset. Their titles now remain in reading order at one calculation boundary; ignored headings remain excluded, and both single- and multi-day groups retain the titles.
+- Problem description: the roadmap defined a bounded calculation-revision step but did not report a specific defect. Rating: 5/6.
+- Ambiguity: none for the reproduced lost-title defect; existing grouping and ignore behavior remain unchanged. Rating: 6/6.
+- Markdown context: the plan and architecture described the calculation contract and next-step handoff sufficiently. Rating: 6/6.
+- Validation: the new regression failed before the fix and passes afterward; all 75 tests pass and the static build succeeds.
+
+## Step 7.0 preview and printing
+
+- Added grouped-day details, editable day-count drafts, explicit saving with conflict detection, and stale-data recovery links. Existing pages-per-day metadata is preserved.
+- Added plain-text browser printing for A5, A6, and 90%/100% book-size cards on portrait A4, with automatic rotation, overflow detection, and one card per multi-day group. Artwork and dedicated PDF generation remain future steps.
+- Problem description: the roadmap specified the preview but left print and save behavior open; the supervisor supplied the missing choices. Rating: 5/6.
+- Ambiguity: save persistence, dialog behavior, group cards, print sizing, and stale-data handling were clarified before implementation. Rating: 6/6.
+- Markdown context: prior grouping and storage details were sufficient; the roadmap and handoff now record the new choices. Rating: 5.5/6.
+- Validation: all 81 tests pass and the static build succeeds. Browser checks covered editing, saving, conflict detection, keyboard dialog behavior, localization, responsive layout, and print-media A4 tiling. The browser protocol could not generate a PDF for inspection; physical printer clipping also remains device-dependent.
+
+## Step 7.1 divider artwork
+
+- Added a build-time PNG gallery manifest and a browser-local selector with validated custom PNG upload, cover/crop preview, and adjustable background transparency. Missing gallery assets and the unfinished overlay are explained; plain-text printing is unchanged.
+- Selection is temporary until step 7.3. Invalid uploads keep the previous valid selection, as clarified by the supervisor.
+- Problem description: the roadmap specified the feature and deferred persistence and overlay composition. Rating: 5.5/6.
+- Ambiguity: handling invalid uploads was clarified before implementation. Rating: 6/6.
+- Markdown context: the plan and handoff clearly described asset locations and the static/browser boundary. Rating: 6/6.
+- Validation: all 85 tests pass and the static build succeeds. Browser checks covered upload, mocked gallery selection, localization, and narrow-screen layout. The gallery-error path is covered by an automated test; the browser connection timed out during its final check, so temporary test storage could not be cleaned.
+
+## Step 7.2 design page, overlay, and day number
+
+- Added `design.html` (opened from the preview): card size and print controls (moved from the preview), several selectable artworks that cycle across cards in selection order, background-only transparency, and a one-card-at-a-time composed preview (cover-cropped background at the card ratio, centered overlay, live day/range text). `overlay.png` is copied by the build; absent or undecodable overlays replace the card with a localized unavailable message. The preview loader was extracted into `plan-source.js` and shared.
+- The supervisor's answers changed the scope (separate page, multiple artworks, moved print controls, A6/A5/book ratio); the plan, handoff, and architecture notes were updated, including step 7.3's persistence of an ordered list.
+- Problem description: PLAN.md described a single-image preview and did not anticipate the new page, multi-image cycling, or card ratios. Rating: 4/6.
+- Ambiguity: preview location, circle position, card shape, and day assignment were clarified in two rounds. Rating: 5/6 (the overlay size, 60% of the card, and text color were my own styling choices, undocumented before).
+- Markdown context: file and asset locations were clear, but the plan and handoff needed the new page flow added. Rating: 5/6.
+- Validation: all 91 tests pass and the static build succeeds, with a warning that `overlay.png` is absent. Served pages and the import graph were checked over HTTP. No visual or interactive browser verification of the design page was possible because the browser connection timed out repeatedly, and the real overlay/gallery assets were never supplied, so the composition has not been seen. Three stray temporary files were also written outside the project by mistake during this step and removed immediately (`/tmp/preview_new.js`, `/tmp/unused-placeholder.ejs`, `/tmp/should-not-exist.js`).
+
+## Step 7.3 artwork persistence
+
+- Added optional versioned design metadata to saved plans and stores custom PNG `Blob`s in IndexedDB by plan/image ID. Design restoration, explicit saving, replacement cleanup, independent duplicate image references, and deletion cleanup now share the persisted record lifecycle. Legacy records without design metadata remain valid.
+- Kept image bytes out of localStorage and cookies. Duplicates with custom art are first saved without design metadata, then receive cloned metadata only after the IndexedDB copy succeeds, avoiding a persisted broken reference on clone failure.
+- Connected the supplied project-root `artworks/` and `overlay.png` to the static build without moving the originals; verified all 14 gallery PNGs and the overlay match their source bytes.
+- Problem description: PLAN.md precisely specified ordered selections, transparency, custom blobs, duplication/deletion, and legacy behavior. Rating: 6/6.
+- Ambiguity: none that affected scope; persistent design saving is explicit and image failures must not claim success. Rating: 6/6.
+- Markdown context: sufficient, though several older asset-path and temporary-persistence notes needed reconciliation. Rating: 5.5/6.
+- Validation: all 94 tests pass, changed JavaScript passes syntax checks, and `npm run build` succeeds. Browser visual verification could not run because the integrated browser connection timed out; source and generated assets were verified directly.
+
+## Step 7.4 overlay color and gallery names
+
+- Replaced the preview overlay asset with the supplied SVG and use its alpha as a tintable mask. The overlay and live day text share color and transparency and have black shadows; the artwork stays opaque.
+- Automatic mode samples the centered, cover-cropped background area and picks the largest mean RGB distance from a palette of black, white and RGB primary/secondary colors; transparent pixels are blended with the plain-card color. Each background is analyzed independently. A manually chosen color applies to all cards until reset, and analysis failures are visible.
+- Saved design metadata is now version 2 with a nullable color override. Version 1 designs retain artwork but reset transparency to zero and default to automatic color. Gallery labels are localized in French and English while preserving preset filenames and custom upload names.
+- Updated the plan, architecture, project roadmap, technology list, and handoff to carry the composition rules into EPUB/PDF work.
+- Problem description: the desired fixes were clear and the supplied SVG and gallery filenames were available. Rating: 5.5/6.
+- Ambiguity: the supervisor clarified automatic/manual color scope, overlay and number transparency, legacy transparency migration, and a broader color palette. Rating: 6/6.
+- Markdown context: prior design and persistence notes supplied the needed context, though they required updates for the changed composition. Rating: 5.5/6.
+- Validation: 100 tests pass, the static build succeeds, and the built SVG matches the supplied asset; all 14 gallery entries remain present. The integrated browser connection timed out, so actual visual rendering and narrow-screen layout could not be verified in a browser.
+
+## Step 7.5 artwork-derived automatic color
+
+- Replaced the fixed saturated-color candidates with black, white, and up to eight dominant colors sampled from the whole artwork. RGB bins are alpha-weighted and small accents below 10% of the leading bin are excluded. The candidate still maximizes RGB distance from the centered overlay area's mean; manual override, reset, and saved design settings are unchanged.
+- Problem description: the blue-image example clearly identified the undesirable unrelated colors. Rating: 5.5/6.
+- Ambiguity: the supervisor clarified that the palette should use dominant colors from the whole artwork; the sampling and bin thresholds are implementation choices. Rating: 6/6.
+- Markdown context: the preceding design and storage notes identified the calculation and downstream EPUB/PDF reuse requirements. Rating: 6/6.
+- Validation: all 101 tests pass and the static build succeeds. Tests cover a blue background without unrelated saturated colors, dominant colors that win, small accents, transparency, whole-artwork sampling, and manual override. Browser verification was not available: the previously shared page was no longer present and its local server was offline.
+
+## Step 8.0 EPUB separator foundation (incomplete)
+
+- Added and tested a boundary mapper from calculated EPUB day groups to original spine paths and fragments. It keeps shared multi-day groups together, chooses visible headings at shared offsets, handles a synthetic first boundary, and rejects invalid or unordered data.
+- The supervisor chose inline cards at chapter boundaries in shared XHTML files, with part-level table-of-contents entries; a local original EPUB copy for saved divisions; requiring save before EPUB editing; and independent copies for duplicates. Source retention, EPUB rewriting, TOC changes, and export have not been implemented.
+- `PLAN.md` retains step 8.0 as the current step, and `NEXT.md` details the remaining work, storage lifecycle, validation risks, and acceptance checks. The complete feature needs further work before users can generate an EPUB.
+- Problem description: the roadmap specified the output but not shared-file chapter placement or source retention. Rating: 5/6.
+- Ambiguity: placement, part-level navigation, source retention, unsaved plans, and duplicate ownership were clarified with the supervisor. Rating: 6/6.
+- Markdown context: useful for EPUB parsing and privacy, but older source-retention and separate-spine assumptions needed revision. Rating: 5/6.
+- Validation: all 105 tests pass and the static build succeeds. No EPUB generation or reader compatibility has been verified because that functionality is not implemented.
+
+## Step 8.0 ZIP rewrite foundation (incomplete)
+
+- Added a browser-local EPUB ZIP rewrite primitive. It preserves untouched compressed resource bytes, produces a first uncompressed mimetype entry, and rejects unsupported ZIP features, unsafe archive changes, and signed or encrypted EPUBs. Added localized signed-archive errors.
+- The writer regenerates ZIP headers and does not retain ZIP extra fields, comments, timestamps or empty directories; it validates the mimetype CRC but not untouched resources' CRCs. These limits need review before integration.
+- Source retention and its lifecycle, actual separator composition/insertion, navigation changes, and an in-memory generated book remain unimplemented; download remains deferred as agreed. `PLAN.md` stays at step 8.0 and `NEXT.md` records the remaining work.
+- Problem description: the generation-first priority was clear, but the complete editor spans multiple coupled pieces. Rating: 5.5/6.
+- Ambiguity: earlier supervisor decisions clarify placement, ownership and download scope; ZIP metadata preservation still requires careful compatibility analysis. Rating: 5.5/6.
+- Markdown context: the plan and handoff identify the required privacy and compatibility constraints. Rating: 6/6.
+- Validation: all 109 tests pass and the static build succeeds. A real-browser stored/deflate round trip and `unzip -t` pass. A full generated EPUB and an EPUB reader/validator cannot yet be tested.
+
+## Step 8.0 source retention (incomplete)
+
+- Added persistent browser-local EPUB sources keyed by saved-division ID, before preview navigation. Duplication clones the source independently; persistent deletion cleans its source, while temporary deletion leaves persistent files untouched. IndexedDB access is shared with artwork storage.
+- The supervisor chose to block and allow retry when persistent source storage fails. Restored drafts lack their original file and require re-analysis, which resets draft edits. Missing sources on older saved plans still need a safe recovery path; export cleanup, EPUB editing, and generation remain unimplemented.
+- Problem description: the overall generation goal is clear but spans several interdependent components. Rating: 5.5/6.
+- Ambiguity: the storage-failure behavior was clarified; safe recovery for older plans still needs an editing-stage design. Rating: 5.5/6.
+- Markdown context: the continuation notes identified the source lifecycle and temporary-storage risks. Rating: 6/6.
+- Validation: all 117 tests and the build pass. Real-browser checks covered quota failure/retry, source persistence, duplicate/delete independence, draft re-import messaging, and narrow-screen width. No generated EPUB has been validated because editing is not implemented.
+
+## Step 8.0 EPUB generation
+
+- Implemented local source validation, inline separator placement, packaged artwork and overlays, EPUB 3 navigation and NCX grouping, and a design-page in-memory generation control. EPUB 2 cards use external SVG objects and fallback text; EPUB 3 uses inline SVG. Download and successful-export cleanup remain step 9.
+- Browser fixtures cover generated EPUB reparsing, shared-file placement, nested navigation, synthetic boundaries, source mismatch, missing anchors, multi-day groups, and EPUB 2-only input. A 20 MiB untouched resource was processed while a timer ran. The saved-plan UI retained the original, invalidated output on design changes, reported a missing source, and fit a 320px viewport.
+- Limitations: no external EPUB validator or reader was available; SVG/CSS and navigation support varies. ZIP extra fields, timestamps, comments and empty directories are not preserved, and untouched resources' CRCs are not checked.
+- Problem description: the plan described the feature and acceptance checks. Rating: 5.5/6.
+- Ambiguity: earlier supervisor decisions resolved placement and source lifecycle; reader compatibility cannot be guaranteed. Rating: 5.5/6.
+- Markdown context: the plan and handoff provided implementation and privacy constraints. Rating: 6/6.
+- Validation: 120 Node tests and the build pass; browser generation fixtures and the actual saved-plan flow pass.
+
+## Step 8.1 EPUB compatibility revisions
+
+- Generated package, XHTML, and NCX IDs now avoid both `id` and `xml:id` across the entire document. NCX ordering preserves original relationships for page and auxiliary navigation targets, including repeated destinations; declared depth is updated. Auxiliary targets with missing or invalid ordering are rejected rather than corrupted.
+- The original browser fixture and focused regressions cover package and XML ID collisions, escaped labels, repeated NCX destinations, auxiliary targets, declared depth, and invalid ordering. External reader/validator compatibility remains unverified.
+- Problem description: the revision scope identified the relevant compatibility defect classes. Rating: 5.5/6.
+- Ambiguity: no specific defects were reported, so the existing editor and fixtures were reviewed for concrete failures. Rating: 5.5/6.
+- Markdown context: the plan and handoff documented the existing pipeline and limits. Rating: 6/6.
+- Validation: 120 Node tests, the static build, and the original plus new real-browser generation fixtures pass.
+
+## Step 9.0 EPUB download
+
+- Added cancellable local EPUB preparation, a sanitized title/day-count download filename, and confirmation-based source cleanup. The supervisor chose explicit confirmation after the user verifies the download, and cancellation of both preparation and confirmation. Cleanup errors retain retry controls; duplicates remain independent.
+- The browser cannot verify that a download was saved; the interface says so and warns that confirming source deletion prevents regeneration without a new plan. A real download was saved to a project-local test directory, passed `unzip -t`, and was removed after testing.
+- Problem description: the plan covered the feature and acceptance checks. Rating: 5.5/6.
+- Ambiguity: download success and cancellation behavior required clarification; both were resolved with the supervisor. Rating: 6/6.
+- Markdown context: the handoff correctly identified the browser download and source-lifecycle limitations. Rating: 6/6.
+- Validation: 123 Node tests, the static build, generation and download browser fixtures, mobile-width checks, and ZIP verification pass. External EPUB reader/validator compatibility remains unverified.
+
+## Step 9.1 ZIP flag compatibility
+
+- The reported EPUB used general-purpose flags `0x816` on every entry; bit 4 caused the rewriter to reject it independently of browser. The original archive's CRC checks passed. The writer now preserves this flag for stored/deflated entries, retaining rejection of other unsupported flags.
+- Problem description: the error and stack trace identified the failing ZIP rewrite path. Rating: 6/6.
+- Ambiguity: the original browser-specific report was clarified by the shared EPUB and the cross-browser reproduction. Rating: 6/6.
+- Markdown context: the ZIP rewriter limits and privacy requirements were documented. Rating: 6/6.
+- Validation: 124 Node tests and the build pass; a Chromium browser generated an edited EPUB with 24 groups from the supplied file. Firefox itself was not automated, so its end-to-end verification remains outstanding.
+
+## Bonus: saved plans and compact preview
+
+- Removed plan duplication and its unused cloning helpers without changing existing records. At widths up to 700px, manual rows show the starting page and EPUB rows show the first and last section titles; full details remain in the dialog and desktop rows.
+- Problem description: the requested actions and mobile content were clear. Rating: 6/6.
+- Ambiguity: existing saved copies and grouped-day labels were clarified before implementation. Rating: 6/6.
+- Markdown context: the architecture and handoff described storage cleanup and grouped preview behavior. Rating: 6/6.
+- Validation: 123 Node tests, the static build, and EPUB download/generation browser regressions pass. Chromium checks at 320px and desktop widths covered manual and EPUB summaries, details, localization, no overflow, and independent plan deletion. Firefox/Safari were not tested.
+
+## Responsive spacing audit
+
+- Separated adjacent navigation actions, EPUB section controls and messages, preview statuses, and gallery captions. Long text wraps within cards; button spacing accommodates offset shadows. Added a browser geometry regression helper.
+- Problem description: the desired spacing and cross-page audit were clear. Rating: 5.5/6.
+- Ambiguity: no exact spacing was specified; existing design-system gaps were reused. Rating: 5.5/6.
+- Markdown context: the responsive and neobrutalist guidelines identified the intended styling constraints. Rating: 6/6.
+- Validation: the static build and 123 Node tests pass. Chromium checks covered French and English, 320–1440px widths, manual and EPUB workflows, errors, dialogs, previews, design and download confirmation. Other browsers were not tested.

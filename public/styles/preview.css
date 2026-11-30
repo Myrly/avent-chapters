@@ -25,3 +25,43 @@
   outline: 3px solid var(--detail);
   outline-offset: 3px;
 }
+.preview-edit, .preview-print { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.brutal-card [data-preview-results] > .status-message { margin-top: 0.75rem; }
+.preview-edit h2, .preview-print h2 { margin: 0; }
+.preview-edit > .form-field, .preview-print > .form-field { max-width: 20rem; }
+.epub-download-actions > * { max-width: 100%; overflow-wrap: anywhere; }
+.preview-day-button {
+  display: block; width: 100%; padding: 0; border: 0; background: transparent;
+  color: inherit; text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere;
+}
+.preview-day-button:focus-visible { outline: 4px solid var(--detail); outline-offset: 4px; }
+.preview-day-compact { display: none; }
+.division-list .division-span .preview-day-button { align-self: stretch; }
+@media (max-width: 700px) {
+  .preview-day-full { display: none; }
+  .preview-day-compact { display: inline; }
+}
+.preview-dialog {
+  width: min(36rem, 90vw); max-height: 85vh; overflow: auto;
+  border: 4px solid var(--ink); background: #fff8fb; color: var(--ink);
+  box-shadow: 8px 8px 0 var(--ink); padding: 1.5rem;
+}
+.preview-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.preview-dialog p, .preview-dialog li { overflow-wrap: anywhere; }
+.print-output { position: fixed; top: 0; left: -100000px; visibility: hidden; }
+.print-sheet { position: relative; width: 210mm; height: 297mm; background: white; }
+.print-slot { position: absolute; }
+.print-card {
+  position: absolute; top: 0; left: 0; transform-origin: top left;
+  border: 1px solid black; padding: 5mm; color: black; background: white;
+  overflow-wrap: anywhere; font: 12pt Georgia, serif;
+}
+.print-card h2 { margin: 0 0 4mm; font-size: 16pt; }
+.print-card p { margin: 0; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body.printing-cards > :not(.print-output) { display: none !important; }
+  body.printing-cards .print-output { position: static; visibility: visible; }
+  .print-sheet { break-after: page; page-break-after: always; }
+  .print-sheet:last-child { break-after: auto; page-break-after: auto; }
+}

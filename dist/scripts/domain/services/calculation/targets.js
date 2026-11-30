@@ -12,7 +12,7 @@ export function buildEvenTargets(totalPages, dayCount, startPage = 1) {
   return Array.from({ length: dayCount }, (_, index) =>
     Math.min(
       totalPages,
-      Math.max(startPage, Math.round(startPage + (index * (totalPages - startPage)) / dayCount)),
+      Math.max(startPage, Math.round(startPage + (index * (totalPages - startPage + 1)) / dayCount)),
     ),
   );
 }

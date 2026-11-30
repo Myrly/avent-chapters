@@ -1,5 +1,8 @@
 import { EpubParseError } from "./domain/services/epub/errors.js";
 import { parseEpubFile } from "./domain/services/epub/parse.js";
+import { createEpubSourceStore } from "./domain/services/storage/epub-source-store.js";
+import { saveEpubPlan } from "./domain/services/storage/epub-plan-save.js";
+import { createSavedRecord, savedStore } from "./saved-storage.js";
 import { bindEpubGoalControls } from "./epub-goals.js";
 import { renderEpubPage, renderEpubPlanView } from "./epub-page-view.js";
 import { bindEpubSectionActions } from "./epub-workflow-actions.js";
@@ -31,6 +34,7 @@ export function initializeEpubWorkflow() {
     if (!file) return showError("epub.error.noFile");
     state.storageFailed = !clearEpubDraft();
     state.result = null;
+    state.sourceErrorKey = "";
     state.parsing = true;
     state.errorKey = "";
     setBusy(true);
@@ -50,16 +54,36 @@ export function initializeEpubWorkflow() {
     }
   }
 
-  function continueToPreview() {
-    if (!state.result) return;
+  async function continueToPreview() {
+    if (!state.result || state.continuing) return;
     const plan = renderEpubPlanView(state);
     if (!plan?.days?.length || plan.errorKey) return;
-    if (!storeEpubDraft(state.result, form) || !storeEpubPreview(state.result.book)) {
+    if (!storeEpubDraft(state.result, form)) {
       state.storageFailed = true;
       renderEpubPlanView(state);
       return;
     }
-    window.location.assign("/preview.html");
+    state.continuing = true;
+    state.sourceErrorKey = "";
+    form.inert = true;
+    nodes.result.inert = true;
+    renderEpubPlanView(state);
+    try {
+      const saved = await saveEpubPlan({
+        book: state.result.book, file: state.result.file, store: savedStore,
+        sources: createEpubSourceStore(), createRecord: createSavedRecord, storePreview: storeEpubPreview,
+      });
+      if (saved.error) state.sourceErrorKey = saved.error;
+      else window.location.assign("/preview.html");
+    } catch (error) {
+      console.error("Unable to save the EPUB plan:", error);
+      state.sourceErrorKey = "epub.error.sourceStorageFailed";
+    } finally {
+      form.inert = false;
+      nodes.result.inert = false;
+      state.continuing = false;
+      renderEpubPlanView(state);
+    }
   }
 
   function openManualFallback(event) {

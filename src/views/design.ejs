@@ -1,0 +1,79 @@
+<%- include("layout", { title, titleKey, body: `
+<section class="brutal-card">
+  <p class="eyebrow" data-i18n="design.eyebrow">Cartes du plan</p>
+  <h1 data-i18n="design.page_title">Créer les cartes</h1>
+  <p data-i18n="design.page_description">Choisissez le format, les images et vérifiez chaque carte avant l'impression.</p>
+  <p class="status-error" data-design-error role="alert" hidden></p>
+  <a class="button" href="/manual.html" data-design-input hidden data-i18n="preview.back">Modifier les données</a>
+  <div data-design-results hidden>
+    <p class="status-message" data-design-summary></p>
+    <form class="preview-print" id="print-form" data-preview-print>
+      <h2 data-i18n="design.size_title">Format des cartes</h2>
+      <label class="form-field"><span data-i18n="preview.card_size">Format des cartes</span>
+        <select name="size">
+          <option value="a5">A5</option><option value="a6">A6</option>
+          <option value="book" data-i18n="preview.size_book">Taille du livre</option>
+        </select>
+      </label>
+      <div class="manual-fields" data-book-size hidden>
+        <label class="form-field"><span data-i18n="preview.book_width">Largeur du livre (mm)</span>
+          <input type="number" name="width" min="0.1" step="any">
+        </label>
+        <label class="form-field"><span data-i18n="preview.book_height">Hauteur du livre (mm)</span>
+          <input type="number" name="height" min="0.1" step="any">
+        </label>
+        <label class="form-field"><span data-i18n="preview.book_scale">Taille de la carte</span>
+          <select name="scale"><option value="1">100 %</option><option value="0.9">90 %</option></select>
+        </label>
+      </div>
+      <p class="status-message" data-design-size-fallback data-i18n="design.size_fallback" hidden>Dimensions invalides : l'aperçu utilise le format A6.</p>
+    </form>
+    ${include("partials/divider-design")}
+    <section class="card-preview" data-card-preview aria-labelledby="card-preview-title">
+      <h2 id="card-preview-title" data-i18n="design.preview">Aperçu de la carte</h2>
+      <p class="status-error" data-overlay-error role="alert" data-i18n="design.overlay_missing" hidden>Le calque overlay.svg est absent ou invalide : l'aperçu des cartes est indisponible.</p>
+      <div class="divider-card" data-divider-card hidden>
+        <img class="divider-card-art" data-card-art alt="" hidden>
+        <div class="divider-card-overlay-shadow" data-card-overlay-shadow><div class="divider-card-overlay" data-card-overlay aria-hidden="true"></div></div>
+        <span class="divider-card-number" data-card-number></span>
+      </div>
+      <p class="status-message" data-card-position role="status"></p>
+      <div class="action-row">
+        <button class="button button-secondary" type="button" data-card-previous data-i18n="design.previous">Carte précédente</button>
+        <button class="button button-secondary" type="button" data-card-next data-i18n="design.next">Carte suivante</button>
+      </div>
+    </section>
+    <section class="preview-print" data-epub-generation hidden>
+      <h2 data-i18n="design.epub_title">Préparer l'EPUB modifié</h2>
+      <p data-i18n="design.epub_help">Générez et téléchargez le fichier dans ce navigateur.</p>
+      <div class="action-row epub-download-actions">
+        <button class="button" type="button" data-epub-generate data-i18n="design.epub_generate">Générer l'EPUB</button>
+        <button class="button button-secondary" type="button" data-epub-cancel data-i18n="design.epub_cancel" hidden>Annuler la génération</button>
+        <a class="button" data-epub-download data-i18n="design.epub_download" hidden>Télécharger l'EPUB</a>
+      </div>
+      <p class="status-message" data-epub-generation-status role="status" aria-live="polite" hidden></p>
+      <div class="confirmation-panel" data-epub-download-confirmation hidden>
+        <p data-i18n="design.epub_confirm_help">Après avoir vérifié que le fichier est enregistré, vous pouvez supprimer l'original conservé sur cet appareil. Sans lui, ce plan ne pourra plus générer un EPUB.</p>
+        <div class="action-row epub-download-actions">
+          <button class="button" type="button" data-epub-download-confirm data-i18n="design.epub_confirm">Fichier enregistré : supprimer l'original</button>
+          <button class="button button-secondary" type="button" data-epub-download-keep data-i18n="design.epub_keep">Conserver l'original</button>
+        </div>
+      </div>
+    </section>
+    <section class="preview-print">
+      <h2 data-i18n="preview.print_title">Imprimer les cartes</h2>
+      <p data-i18n="preview.print_help">A4 sans marges ni espacement. Choisissez l'échelle 100 % ; votre imprimante peut couper les bords.</p>
+      <p class="status-error" data-preview-print-error role="alert" hidden></p>
+      <div class="action-row">
+        <button class="button" type="submit" form="print-form" data-i18n="preview.print">Imprimer / enregistrer en PDF</button>
+      </div>
+    </section>
+  </div>
+  <div class="action-row">
+    <a class="button button-secondary" href="/preview.html" data-design-back data-i18n="design.back_preview">Retour à l'aperçu</a>
+    <a class="button button-secondary" href="/index.html" data-i18n="common.home">Retour à l'accueil</a>
+  </div>
+</section>
+<div class="print-output" data-print-output aria-hidden="true"></div>
+<script type="module" src="/scripts/design.js"></script>
+` }) %>

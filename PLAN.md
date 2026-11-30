@@ -1,15 +1,16 @@
 # Implementation Plan
 
-**step 6.0**
+**step 10.0**
 
 ## How to use this plan
 - This file is split into implementation prompts. Steps 1.0 and 1.1 establish the static build and core calculation spike; complete step 1.5, then step 1.6, before moving to step 2.0.
 - A `.0` step is a full feature or milestone (for example, `2.0`). A `.1`, `.2`, or later step can be a revision or a feature inserted between existing milestones; keep later step IDs unchanged unless the user requests renumbering.
-- Steps 1.6 and 7.1–7.3 are explicitly inserted feature milestones, not bug-fix revisions.
+- Steps 1.6 and 7.1–7.3 are explicitly inserted feature milestones; 7.4 revises the design behavior.
 - Each agent should complete only the named step unless the step explicitly says to integrate earlier work. Do not silently expand scope, and update this file's marker and the corresponding roadmap status when revising or discovering a new bug.
 - Before changing code, read the project documents already listed in `AGENTS.md`, keep files within the 120-line hard target from `ARCHITECTURE.md`, and avoid new dependencies unless the step justifies one.
 - The accepted architecture is a **generated static application served over HTTP**: Node.js built-in `node:http` serves files from `dist/`; there is no dynamic application backend or runtime EJS rendering. Book processing remains in the browser, and generated output remains compatible with other static hosts.
 - The supported interface locales are French (`fr`, default) and English (`en`). All user-facing strings added in later steps must be available in both locales.
+- Subsequent bonus work removed plan duplication and compacted preview rows at widths up to 700px; earlier step descriptions mentioning duplication are historical. Existing saved copies remain independent and full preview details remain available.
 
 ## Product summary
 The app divides a book into a configurable number of reading days (24 by default), never splits a chapter or section, and generates:
@@ -29,7 +30,7 @@ EPUB metadata, chapter headings, and section/page mapping are used when availabl
 - The static app may use a small build step for EJS, CSS, and assets, but must produce files that can be hosted anywhere as static files.
 - The Node HTTP server only serves generated static assets. It must not receive or process uploaded EPUBs or saved book data.
 - Language preference is browser-local: use the `lang` cookie for one year; absent or invalid values select French.
-- Divider gallery designs are PNG files at `gallery/images/*.png`; the fixed circular layer is `overlay.png`. The user will supply these files before implementing the visual-design steps.
+- Divider gallery designs are PNG files in the project-root `artworks/` directory; the recolorable circular layer is the project-root `overlay.svg`. The static build copies them without moving the originals.
 - PNG is selected over PDF for divider artwork because it supports direct browser/EPUB composition and transparency; its print sharpness depends on raster dimensions. PDF retains vector quality but requires rendering/conversion before use as a composited image.
 
 ## Recommended project shape
@@ -275,6 +276,8 @@ Raise the responsive main-content maximum width from 960px to 1200px while retai
 
 ## Step 2.4 — Sparse-section division and daily page goal
 
+**Superseded in step 6.0:** The 65%/20% within-chapter splitting policy below was replaced by whole-section multi-day groups; the pages-per-day goal remains supported.
+
 **Status:** Complete.
 
 **Goal**
@@ -322,6 +325,8 @@ Classify headings as prologue, epilogue, part, chapter, author note, or generic 
 ---
 
 ## Step 3.1 — EPUB print-page estimates and ignored sections
+
+**Step 6.0 update:** The former sparse-section character splitting policy is superseded by whole-section multi-day groups.
 
 **Goal**
 Balance EPUB reading days by readable character count, optionally estimate print-page markers, and let users skip irrelevant sections.
@@ -454,11 +459,13 @@ Fix cookie/local-storage defects and add focused tests for blocked storage, quot
 
 ## Step 6.0 — Equitable division calculation
 
+**Status:** Complete.
+
 **Goal**
 Implement and verify the production division algorithm.
 
 **Implementation prompt**
-Replace or extend the step 1.1 spike. For a selected day count, generate ideal page targets evenly across the range from `storyStartPage` through `totalPages`. For each day start, choose a section boundary near that target. Use a least-squares or least-total-deviation score across the resulting page ranges, with strict penalties for chapter splitting. Include tie-breaking and an optional tolerance if no exact section boundary is within a useful range.
+For the selected day count, minimize the total squared deviation of daily workload from the ideal, using inclusive story pages or non-ignored EPUB characters. A single day may contain several consecutive sections, while a single section may span multiple days without internal boundaries. Preserve the chosen day count and deterministic tie-breaking.
 
 Recommended result fields:
 - day number;
@@ -478,15 +485,25 @@ Do not calculate by chapter count alone. Sections are boundaries, not guaranteed
 - The selected boundaries are documented and reproducible.
 - Large and tiny books finish quickly with pure functions.
 
+**Step 6.0 implementation notes**
+- Use a global least-squares daily-workload score: a single-day group may include consecutive sections; a multi-day group contains one whole section and has no exact internal breaks. For equal scores, single-day alternatives prefer the later start and equal-duration alternatives retain the shorter duration.
+- Apply this policy to manual story pages and non-ignored EPUB characters, replacing the former 65%/20% split policy. The shared result keeps one entry per day and adds `groupStartDay`, `groupEndDay`, and `sectionTitles`; multi-day entries repeat the group's range and are presented as one taller row.
+- Daily page statistics for a multi-day section divide the group page count evenly and are explicitly marked as estimates. Reject days exceeding readable manual pages or EPUB characters; preserve legacy saved plans with those goals.
+
 ---
 
 ## Step 6.1 — Calculation revisions
+
+**Status:** Complete.
 
 **Goal**
 Fix algorithm defects discovered in step 6.0.
 
 **Implementation prompt**
-Add a fixture for every reported defect. Preserve the least-displacement rule unless the fix changes that explicit contract. Update tests and UI labels to explain any newly visible behavior.
+Add a fixture for every reported defect. Preserve the whole-section least-squares grouping contract unless a change is explicitly approved. Update tests and UI labels to explain any newly visible behavior.
+
+**Implementation notes**
+- EPUB headings sharing the same readable character offset remain one calculation boundary, but all visible titles at that boundary are retained in reading order. Ignored headings are omitted. The grouping and its calculated positions remain unchanged.
 
 ---
 
@@ -498,12 +515,19 @@ Display the generated day plan clearly and allow review before export.
 **Implementation prompt**
 Build a card or table for all divisions. Each day shows day number, start/end pages, chapter/section title, and whether the algorithm adjusted the target. Clicking a card opens details. Make each row printable in-browser or provide a print preview. Include edit controls for day count and regenerate; the original saved record remains unchanged until save.
 
+Preserve step 6.0 multi-day groups as one uninterrupted entry labeled with the day range; do not invent boundaries or day-specific page ranges within a group.
+
+Regenerated plans are in-memory drafts that are lost on navigation or reload until explicitly saved to the existing record. Keep any existing pages-per-day goal metadata. Refuse to overwrite a saved record changed or deleted elsewhere.
+
+The details open in an accessible dialog. Provide one print action for the whole plan, using plain-text cards until the artwork steps. Support A5, A6, or entered book width and height in millimetres at 90% or 100%. Tile cards on portrait A4 without margins or gaps; rotate when it fits more cards and reject oversized dimensions instead of automatically scaling. Warn about printer edge clipping and check text overflow. The browser's print dialog can also save as PDF; dedicated PDF generation remains step 10.
+
 **Acceptance checks**
 - Every day is visible and no duplicate or missing day exists.
 - Details expose target versus actual start.
 - Keyboard and pointer navigation both work.
 - Mobile and desktop layouts remain usable.
-- Invalid stale division data returns to the input page rather than crashing.
+- Invalid stale division data shows an error and a link to the relevant input page rather than navigating automatically or crashing.
+- Print output has one card per group and uses additional sheets as needed; overlong text is reported rather than silently clipped.
 
 ---
 
@@ -513,14 +537,16 @@ Build a card or table for all divisions. Each day shows day number, start/end pa
 Let the user choose a built-in PNG design or upload a custom PNG for the divider background.
 
 **Implementation prompt**
-Create a design selector associated with a division. List built-in PNGs from `gallery/images/*.png` and allow one custom PNG upload as an alternative. Since static browsers cannot enumerate directories, make the build emit a small manifest from the available filenames and copy those images into static output. Keep filenames/IDs stable and show useful names or thumbnails in the gallery.
+Create a design selector associated with a division. List built-in PNGs from `artworks/*.png` and allow custom PNG uploads. Since static browsers cannot enumerate directories, make the build emit a small manifest from the available filenames and copy those images into static output. Keep filenames/IDs stable and show useful names or thumbnails in the gallery.
 
-Render the selected artwork as the divider background using cover-and-crop behavior. Add an accessible 0–100% transparency slider: 0% means fully opaque and is the default; 100% means fully transparent. Apply this setting to the background artwork only. Preview the selected design and percentage immediately. Validate uploaded file type and successful image decoding; report invalid images clearly. Do not send uploads to the server.
+Render the selected artwork as the divider background using cover-and-crop behavior. Add an accessible 0–100% transparency slider: 0% means fully opaque and is the default; 100% means fully transparent. Step 7.4 applies this setting to the overlay and number instead of the background. Preview the selected design and percentage immediately. Validate uploaded file type and successful image decoding; report invalid images clearly. Do not send uploads to the server.
 
-The supplied art files are not currently present in the workspace. Do not create substitute artwork. The page/build must have a clear empty-gallery or missing-overlay state and remain usable for development; design export must not pretend to succeed without required artwork.
+If supplied art files are absent, do not create substitute artwork. The page/build must have a clear empty-gallery or missing-overlay state and remain usable for development; design export must not pretend to succeed without required artwork.
+
+Artwork selection and transparency were temporary through step 7.2; step 7.3 persists them with saved divisions. If an upload is invalid, report the error while keeping the previous valid selection. The step 7.0 plain-text print action remains available and explicitly does not include artwork yet. Step 7.2 superseded the single active background and moved this UI to the design page (see its supervisor decisions).
 
 **Files and responsibilities**
-- `gallery/images/*.png` — user-supplied built-in design assets.
+- `artworks/*.png` — supplied built-in design assets, copied by the build without moving the source files.
 - `scripts/build.js` — generate a static gallery manifest and copy available designs.
 - `public/scripts/divider-design.js` — select a preset or uploaded PNG, preview it, and update transparency.
 - `src/views/` — add accessible gallery, upload, and transparency controls to the division design view.
@@ -530,9 +556,9 @@ The supplied art files are not currently present in the workspace. Do not create
 - Gallery choices come from the generated manifest, not runtime directory access.
 - The user can choose a preset or upload a valid PNG, but only one background is active at a time.
 - Uploaded non-PNG, malformed, or undecodable files produce visible localized errors.
-- Background rendering uses cover/crop and reacts immediately to the transparency slider.
+- Background rendering uses cover/crop; step 7.4 moves transparency to the overlay and number.
 - 0% transparency is fully opaque and selected by default; 100% is fully transparent.
-- The overlay and day number are not affected by background transparency.
+- The overlay and day number react to transparency as revised in step 7.4.
 - No custom file bytes are sent to the HTTP server.
 
 ---
@@ -543,19 +569,25 @@ The supplied art files are not currently present in the workspace. Do not create
 Compose the fixed circular overlay and the current day's number above the selected background.
 
 **Implementation prompt**
-Use the supplied `overlay.png` as a fixed image layer centered over each selected background. Place the current division's day number as real, selectable text at the center of the overlay's circular area. Keep both overlay and number fully opaque regardless of the background transparency setting. Reuse this same composition in the interactive preview; do not bake the number into the selected background.
+Use the supplied `overlay.svg` as a centered recolorable image layer over each selected background. Place the current division's day number (or the day range for a multi-day group) as real, selectable text at the center of the overlay's circular area. Step 7.4 applies the same color and transparency to both overlay and number. Reuse this same composition in the interactive preview; do not bake the number into the selected background.
 
-The root `overlay.png` asset is expected to be supplied by the user. Copy it into static output through the build. If it is absent or invalid, show a clear unavailable-overlay state and prevent a success-shaped preview/export.
+Copy the supplied root `overlay.svg` into static output through the build. If it is absent or invalid, show a clear unavailable-overlay state and prevent a success-shaped preview/export.
+
+**Supervisor decisions (applied in step 7.2)**
+- The design lives on its own `design.html` page, opened from a "Create the cards" button on the preview page (hidden while the preview has unsaved day-count changes, because the design page loads the saved plan). The page also owns the card-size and print controls, which moved out of the preview page; printing is still the plain-text step 7.0 output.
+- One or more artworks can be selected (gallery presets and several custom PNG uploads). The user does not assign artworks to days: they repeat card by card in selection order. This supersedes the single-background rule of step 7.1.
+- The composed preview shows one card at a time with previous/next buttons; a multi-day group is one card labeled with its range.
+- The card's aspect ratio follows the card size (A6 by default, A5 is the same ratio upscaled, book size crops the cover-fitted artwork to the entered dimensions; invalid dimensions fall back to A6). The overlay keeps its own ratio, is centered on the card (60% of the card width, a styling choice), and the number is centered on the overlay image's geometric center.
 
 **Files and responsibilities**
-- `overlay.png` — user-supplied fixed overlay image.
+- `overlay.svg` — user-supplied monochrome overlay image.
 - `scripts/build.js` — copy the overlay into static output when supplied.
 - `public/scripts/divider-design.js` — render the current day number in the centered overlay layer.
 - `src/views/` and `public/styles/` — semantic day-number element and layered positioning.
 
 **Acceptance checks**
-- Every day preview shows its own day number centered over the overlay's circle.
-- The overlay remains centered and opaque when the background transparency changes.
+- Each division preview shows its day number or multi-day range centered over the overlay's circle.
+- The overlay remains centered; step 7.4 applies the selected overlay transparency to both overlay and number.
 - The day number remains live text in the browser preview and is not part of the background bitmap.
 - Missing/invalid overlay assets are reported; no blank or falsely successful export is presented.
 - Composition remains usable at narrow and wide viewport sizes.
@@ -568,13 +600,13 @@ The root `overlay.png` asset is expected to be supplied by the user. Copy it int
 Reopen a saved division with the same selected design, transparency, and custom uploaded image.
 
 **Implementation prompt**
-Persist design settings with the saved division: selected preset ID or a custom-image reference, background transparency, and the design schema version. Store custom image bytes as a `Blob` in browser-local IndexedDB, keyed by saved division ID; store only the reference and small settings in the saved division record. Do not store image bytes in cookies or localStorage.
+Persist design settings only when the user explicitly saves them from the design page: the ordered list of selected artworks (preset IDs and custom-image references, since several can be selected and their order sets the card cycle), transparency, color mode/override, and the design schema version. Store custom image bytes as `Blob`s in browser-local IndexedDB, keyed by saved division ID and reference; store only the references and small settings in the saved division record. Do not store image bytes in cookies or localStorage. The design page restores these settings and loads the plan with the same saved-ID/handoff loader as the preview.
 
 Restore the preset/custom image and transparency when reopening a division. Clone a custom image when duplicating its division and remove its stored blob when deleting that division. Handle unavailable IndexedDB and quota/transaction errors explicitly: keep the current editing session usable, but do not claim a custom design was saved when its blob was not persisted. Add migration behavior for existing saved-division records with no design settings.
 
 **Files and responsibilities**
 - `src/services/storage/divider-image-store.js` — IndexedDB operations for per-division PNG blobs.
-- `src/services/storage/` — versioned design settings in saved division records and migration.
+- `src/services/storage/` — IndexedDB image blobs and validation of versioned design settings in saved division records.
 - `src/services/storage/` callers — duplicate, reopen, and delete image lifecycle.
 - `test/` — persistence, migration, unavailable-storage, quota, and lifecycle coverage.
 
@@ -584,7 +616,33 @@ Restore the preset/custom image and transparency when reopening a division. Clon
 - Duplicating a division preserves its custom art without coupling deletion of one copy to another.
 - Deleting a division removes its unreferenced custom image blob.
 - IndexedDB failures surface an explicit persistence error while leaving current-session preview available.
-- Existing records without design metadata still load using a default/empty design state.
+- Existing records without design metadata still load using a default/empty design state; plan edits preserve previously saved design metadata.
+- Replacing or removing custom artwork cleans up superseded blobs after metadata saves successfully; failures are reported without claiming the cleanup succeeded.
+
+---
+
+## Step 7.4 — Recoloring overlay and naming gallery designs
+
+Replace the PNG overlay with the supplied monochrome `overlay.svg`. Tint the SVG and live day text using the same color, and add black shadows to each. The transparency slider affects both overlay and number, including their shadows, while the background stays opaque.
+
+Automatic mode calculates a color separately for each card's background from the centered, cover-cropped overlay area. Step 7.5 replaces the original fixed saturated-color candidates with black, white, and dominant colors from the whole artwork; transparent overlay-area pixels are composited on the plain-card color. A manual color overrides every card until reset to automatic. Save the manual override or automatic mode with explicit design saving. Version 1 designs restore with 0% overlay transparency and automatic color; their artwork selections are preserved.
+
+Map supplied gallery filenames to localized French and English names without changing stored IDs; make an unknown filename readable by replacing underscores/hyphens with spaces. Report failures to load the SVG or analyze artwork visibly, and leave the manual color control usable.
+
+**Acceptance checks**
+- Switching cards recalculates automatic color for each background and manual selection applies to all; reset restores per-background automatic color.
+- Overlay and day number have matching color and transparency, with black shadows; the selected background remains opaque.
+- Reloading a saved version 2 design restores color mode/override and overlay transparency; version 1 records remain valid.
+- Gallery names update with the current language; saved preset IDs and custom filenames remain unchanged.
+- Tests cover color analysis, transparent pixels, the override/reset flow, saved versions, localization, and the composed preview.
+
+---
+
+## Step 7.5 — Use an artwork-derived color palette
+
+Choose automatic overlay colors only from black, white, and dominant colors sampled from the whole background image. Downsample the whole image to 64 × 64, group RGB channels into 32-value bins, weight each sample by opacity, and use the mean RGB of up to eight most frequent bins whose weight is at least 10% of the leading bin; transparent samples do not add palette colors. Select the candidate with the greatest squared RGB distance from the mean of the centered, cover-cropped overlay area, composited over the plain-card background. Ties prefer earlier candidates (black, then white, then palette order).
+
+Keep the per-background calculation, manual override/reset, persisted settings, and visible analysis errors unchanged. Tests must exercise a predominantly blue artwork without introducing unrelated bright colors, a dominant image color that actually wins, small accents, transparent pixels, and whole-image versus overlay-area sampling.
 
 ---
 
@@ -594,9 +652,18 @@ Restore the preset/custom image and transparency when reopening a division. Clon
 Add a designed numbered day separator to the user's EPUB.
 
 **Implementation prompt**
-Read the original EPUB ZIP. Preserve package metadata and spine order. Insert a separator XHTML document for each selected reading day at the selected EPUB spine location. Update the OPF manifest and spine only through existing package items. Use the shared step 7 design: include the selected PNG background (preset or restored custom upload), the supplied `overlay.png`, and the day number as text centered in the overlay. Apply the saved background transparency in local EPUB CSS; bundle image files in the package and never reference remote assets. If printed page mapping is only estimated, mark separators as planned reading positions rather than absolute physical insertion.
+Read the original EPUB ZIP. Preserve package metadata and spine order. At boundaries within an existing XHTML spine file, insert the separator card inline before the chapter rather than splitting the file. At file-start boundaries, separate XHTML spine items may be used. Add part-level entries in the EPUB table of contents above the associated chapters and appropriate EPUB semantics; support EPUB 3 navigation and EPUB 2 NCX where present. Reader software may interpret these semantics differently, so do not claim universal reader behavior without testing. Use the shared step 7 design: include the selected PNG background (preset or restored custom upload), the supplied recolorable `overlay.svg`, and the day number as text centered in the overlay. Apply the saved overlay/number color, transparency, and black shadows; compute automatic color per background using the preview algorithm. Bundle image files in the package and never reference remote assets. If printed page mapping is only estimated, mark separators as planned reading positions rather than absolute physical insertion.
+
+For a multi-day chapter group, insert only one separator at the group's start and show its day range; do not insert invented dividers within the chapter.
 
 Use the existing calculation result, and keep the original EPUB bytes untouched. Produce a new in-memory ZIP for download.
+
+**Supervisor decisions and implementation progress**
+- Saved EPUB plans retain a browser-local copy of the original until successful export or deletion of that division. Duplicating a saved EPUB plan clones its source independently; exporting or deleting either copy must not remove the other. Do not send or store EPUB bytes in localStorage or cookies.
+- An unsaved division must be saved before proceeding to EPUB editing. Do not rely on an unreliable tab-close callback to clean up IndexedDB. Handle storage failure explicitly without claiming the source was retained.
+- Saved EPUB sources are now retained in IndexedDB before preview; duplicates have independent source copies and permanent deletion removes that plan's source. The supervisor chose to block preview and allow retry if source storage fails. Restored drafts without the file require re-analysis, resetting their draft edits. Existing plans without a source still need an explicit recovery path, and successful-export cleanup remains for step 9.
+- The editor validates the retained source and saved boundaries, inserts designed cards inline, bundles local images and overlays, and groups matching EPUB 3 navigation and EPUB 2 NCX entries. EPUB 2 cards use external SVG objects with text fallbacks; EPUB 3 cards use inline SVG. Unsupported navigation or ambiguous boundaries fail explicitly. The design page prepares the edited EPUB in memory; downloading and successful-export cleanup are step 9.
+- The generated EPUB reparses with the project's EPUB parser, but no external EPUB validator or reader was available. Reader support for SVG, CSS effects and navigation varies. The ZIP writer preserves untouched compressed bytes but does not check their CRCs or retain extra fields, timestamps, comments or empty directories.
 
 **Acceptance checks**
 - Fixtures verify no original manifest/spine entry is lost.
@@ -618,6 +685,11 @@ Reserve a prompt for EPUB package compatibility defects.
 **Implementation prompt**
 Fix malformed manifest/spine updates, namespace issues, XHTML escaping, duplicate IDs, or reading-order errors. Re-run the original EPUB fixture plus a focused regression fixture for each fix.
 
+**Completed**
+- Reserve generated IDs against both `id` and `xml:id` throughout each XML document, including package metadata.
+- Preserve NCX play-order relationships with existing page and auxiliary navigation targets, update declared nesting depth, and reject ambiguous auxiliary ordering.
+- Browser regression fixtures verify collisions, escaping, repeated targets, page/nav lists and the original generation flow. External reader or validator compatibility remains unverified.
+
 ---
 
 ## Step 9.0 — Download edited EPUB
@@ -626,7 +698,7 @@ Fix malformed manifest/spine updates, namespace issues, XHTML escaping, duplicat
 Expose EPUB download only after successful editing.
 
 **Implementation prompt**
-Create a browser Blob download flow. Use a safe output filename derived from title and day count, with characters sanitized. Track progress and disable the action while building. Never retain or upload the original EPUB. Add an error state that retains the completed division so the user can retry.
+Create a browser Blob download flow. Use a safe output filename derived from title and day count, with characters sanitized. Track progress and disable the action while building. Never upload the original EPUB. Delete its browser-local copy only after successful export (or when its division is deleted); retain it on failure so the user can retry. Add an error state that retains the completed division.
 
 **Acceptance checks**
 - Downloaded file uses `.epub` and opens as a ZIP.
@@ -634,6 +706,17 @@ Create a browser Blob download flow. Use a safe output filename derived from tit
 - Original EPUB is not mutated.
 - Retry and cancel states work.
 - Success does not imply validation beyond the checks performed.
+
+**Completed**
+- The design page offers cancellable generation and a local Blob download with a sanitized title/day-count filename.
+- Browser downloads cannot confirm that a file was saved. The original remains stored unless the user explicitly confirms saving it; declining, cancelling, or an error retains it. Confirmation removes only that plan's source and reports cleanup failures.
+- A real downloaded fixture passed ZIP integrity checks. Reader compatibility remains unverified.
+
+---
+
+## Step 9.1 — EPUB ZIP flag compatibility
+
+The ZIP rewriter now accepts and preserves general-purpose bit 4 on stored and deflated entries, rather than reporting a browser compression error. Other unsupported flags and compression methods remain rejected. Regression tests cover flag `0x816`, untouched compressed bytes, and unsupported flags. The supplied EPUB generated successfully in a Chromium browser; verification in Firefox remains outstanding.
 
 ---
 
@@ -643,7 +726,9 @@ Create a browser Blob download flow. Use a safe output filename derived from tit
 Generate a printable PDF with configurable card size.
 
 **Implementation prompt**
-Create a PDF layout adapter that can use a custom physical card size or divide an A4 page into an integer grid selected by the user. Support all card fields: day number, book title, start/end page, and optional section title. Use the same step 7 background image, background transparency, centered `overlay.png`, and dynamic day-number composition as the preview. Use millimetre inputs and make the preview match print dimensions. Provide crop guides or cut lines when useful.
+Build on step 7.0's browser print sizing and A4 tiling; do not duplicate or regress its A5/A6 and book-dimension controls. Add a PDF layout adapter that can also divide an A4 page into an integer grid selected by the user. Support all card fields: day number, book title, start/end page, and optional section title. Use the same step 7 background image, overlay/number transparency, color, shadow, centered `overlay.svg`, and dynamic day-number composition as the preview. Use millimetre inputs and make the preview match print dimensions. Provide crop guides or cut lines when useful.
+
+For a multi-day chapter group, create one card labeled with the day range, not a separate divider for each day inside the chapter.
 
 A card design may include the project pink Neobrutalist style, but printing should remain legible and avoid excessive ink. PDF generation happens entirely in the browser and should not require a server. Since PNG is raster artwork, preserve its available resolution and calculate effective DPI at the selected print dimensions. Warn, but do not block, when it falls below 300 DPI; do not silently substitute or omit it.
 
@@ -653,7 +738,7 @@ A card design may include the project pink Neobrutalist style, but printing shou
 - Custom size and A4-grid modes are both supported.
 - Day count greater than available cards produces additional pages, not overflow.
 - The generated PDF contains all visible divisions.
-- The PDF composition matches the preview, including crop, background transparency, overlay, and day number.
+- The PDF composition matches the preview, including crop, overlay/number transparency, color, shadow, and day number.
 - Effective image resolution is calculated at print size and produces a warning below 300 DPI without blocking the export.
 
 ---
