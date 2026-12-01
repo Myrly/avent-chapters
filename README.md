@@ -15,6 +15,7 @@ npm run serve
 The site is available at `http://localhost:4173` by default. Set `PORT` to choose another port. Run unit tests with `npm test`.
 
 The generated `dist/` directory can also be deployed directly to a static hosting provider; Node.js is only required to run the included local HTTP server.
+See [deploy.md](./deploy.md) for GitHub Pages Actions and Linux MiniServer deployment, including IPv4 port-forwarding and direct IPv6 access.
 
 The interface defaults to French. Use the language selector to switch to English; the preference is stored in a one-year browser cookie.
 
@@ -28,7 +29,7 @@ The host serves static files only; there is no upload or application API. EPUB p
 - The EPUB editor rejects encrypted or signed archives, ZIP64, unsupported ZIP compression/flags, broken references, and navigation structures it cannot safely update. EPUB readers may differ in navigation and SVG/CSS rendering; generated EPUBs are checked with Livrent's parser but not an external conformance validator.
 - EPUB-derived reading positions are character-weighted estimates unless mapped to a user-provided print-edition page count; those mapped page positions are also estimates.
 - Downloads are initiated locally, but the browser cannot confirm that a file was saved. Retained EPUB sources are deleted only after explicit confirmation.
-- GitHub Pages repository project sites served from `/repo/` are not supported because app links and assets use root-absolute paths. See `deploy.md` for supported hosting instructions.
+- GitHub Pages repository project sites served from `/repo/` are not supported because app links and assets use root-absolute paths. See [deploy.md](./deploy.md) for supported hosting instructions.
 
 ## Concept 
 Vous aimez le concept des livres de l'avent ? Un chapitre par jour, une progression au fil du mois de noël. Sauf que, les livres en question ne vous intéressent pas vraiment ? 

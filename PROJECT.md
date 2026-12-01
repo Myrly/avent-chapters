@@ -31,4 +31,4 @@ Bonus. Remove plan duplication while retaining existing copies; simplify preview
 10. Build on browser print sizing to generate a dedicated PDF with custom size or an A4 grid. Reuse the selected background, transparency, overlay, and dynamic day number.
 11. Button to Download the pdf
 12. Completed: end-to-end static build and release review; primary flows, tests, privacy boundaries, and limitations reviewed.
-13. Write `deploy.md` with deployment instructions for GitHub Pages using Actions and Linux servers using Nginx or the existing Node.js static server. GitHub Pages guidance covers root-path sites only; repository project sites under `/repo/` are not currently supported.
+13. Completed: `deploy.md` documents GitHub Pages through Actions and Linux MiniServer deployment with Nginx or the existing systemd-managed Node static server. MiniServer setup covers IPv4 router port-forwarding and direct IPv6 routing; Pages supports root-path sites only, not repository project paths under `/repo/`.

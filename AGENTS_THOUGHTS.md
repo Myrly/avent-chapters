@@ -394,3 +394,11 @@
 - Problem description: clear and bounded to final acceptance review. Rating: 6/6.
 - Ambiguity: none; the roadmap states the required fixture sizes/categories and generation outcomes. Rating: 6/6.
 - Markdown context: PLAN.md, NEXT.md, and the static-app/privacy guidance provided sufficient context. Rating: 6/6.
+
+## Step 13.0 deployment guide
+
+- Added `deploy.md` for GitHub Pages Actions and Linux MiniServer deployment. The MiniServer instructions separate IPv4 router forwarding from globally routed IPv6/firewall access, include Nginx and systemd/Node options, and keep the Node port private.
+- Problem description: the roadmap clearly specified deployment targets; the user added the explicit IPv4/IPv6 networking requirement. Rating: 6/6.
+- Ambiguity: “GitHub release” could mean Pages or a downloadable GitHub Release; clarified with the supervisor, who selected GitHub Pages via Actions. Rating: 6/6.
+- Markdown context: `AGENTS.md`, `NEXT.md`, `PLAN.md`, `TECHNOLOGIES.md`, `ARCHITECTURE.md`, `PROJECT.md`, `STYLE.md`, and the repository's build/serve files provided enough context to keep deployment static and accurate. Rating: 6/6.
+- Validation: reviewed the workflow against current GitHub Pages documentation and deployment commands/configuration against the repository and Nginx/systemd guidance. Documentation-only change; no application tests were needed.

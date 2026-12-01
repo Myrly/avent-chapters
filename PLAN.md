@@ -1,6 +1,6 @@
 # Implementation Plan
 
-**step 13.0**
+**step 13.0 — complete**
 
 ## How to use this plan
 - This file is split into implementation prompts. Steps 1.0 and 1.1 establish the static build and core calculation spike; complete step 1.5, then step 1.6, before moving to step 2.0.
@@ -795,6 +795,8 @@ Run a clean static build, browser smoke tests for manual entry, EPUB parsing/edi
 
 ## Step 13.0 — Deployment documentation
 
+**Status:** Complete.
+
 **Goal**
 Write a root-level `deploy.md` that lets a maintainer build and deploy Livrent to GitHub Pages or a Linux server.
 
@@ -803,9 +805,11 @@ Document the prerequisites and clean-checkout commands (`npm ci`, `npm run build
 
 For GitHub Pages, provide a copyable GitHub Actions build-and-deploy workflow outline, including the GitHub Pages source setting, required workflow permissions, building the site, and publishing only `dist/`. Limit supported guidance to root-path deployments such as a user/organization site or custom domain. Explicitly warn that repository project sites served under `/repo/` are incompatible with the current root-absolute asset and navigation URLs; do not add base-path support in this step.
 
+For Linux MiniServer hosting, document separate network setup for IPv4 port-forwarding and direct IPv6 access. Cover stable LAN/global addresses, DNS `A`/`AAAA` records, public IPv4/CGNAT and dynamic-address limitations, router and host firewall rules, and the fact IPv6 is routed directly rather than port-forwarded. Expose only web ports, preserve required ICMPv6, and verify both address families externally where configured.
+
 For Linux, document both approaches:
 1. Recommended: build and copy `dist/` to an Nginx document root, with an example server configuration and notes on DNS/TLS.
-2. Alternative: run the existing `scripts/serve.js` using a systemd service, with Node.js/npm prerequisites and update/restart steps. Explain firewall and reverse-proxy/TLS considerations; identify distro-specific commands as examples rather than universal instructions.
+2. Alternative: run the existing `scripts/serve.js` using a systemd service, with Node.js/npm prerequisites and update/restart steps. Keep its port private behind a reverse proxy; explain firewall and TLS considerations, and identify distro-specific commands as examples rather than universal instructions.
 
 State that Livrent is a static browser application: EPUB processing, saved data, and custom art remain client-side and are not uploaded to the hosting server. Do not add a deployment workflow or change hosting code in this documentation step.
 
@@ -816,6 +820,7 @@ State that Livrent is a static browser application: EPUB processing, saved data,
 **Acceptance checks**
 - A maintainer can follow the guide from a clean checkout to a working GitHub Pages root-path deployment using Actions.
 - The guide includes an actionable Nginx static deployment and an actionable systemd-managed Node.js alternative, with explicit update and verification steps.
+- The guide explains IPv4 router forwarding and direct IPv6 routing as separate MiniServer network paths, including DNS and firewall setup; it does not expose port 4173 publicly.
 - Required Pages configuration, build commands, artifact directory, and Node service entry point match the project.
 - The `/repo/` GitHub Pages project-site limitation is prominently documented.
 - The guide uses placeholders for host-specific values, identifies distro-specific commands, and does not imply a backend or remote upload/storage.

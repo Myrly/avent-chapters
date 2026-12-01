@@ -1,6 +1,14 @@
-# Next Implementation Step
+# Roadmap Status
 
-Continue with step 13.0 in PLAN.md: deployment documentation.
+Step 13.0 is complete. All currently planned roadmap steps are complete; no
+next implementation step is defined yet. The deployment guide is in
+[deploy.md](./deploy.md).
+
+## Step 13.0 complete
+
+- Added a GitHub Pages Actions workflow example that tests/builds the project and publishes only `dist/`; it explains the root-path requirement and `/avent-chapters/` limitation.
+- Documented Linux MiniServer deployment with Nginx static hosting and a systemd-managed Node server behind Nginx.
+- Split MiniServer networking into IPv4 port-forwarding and direct IPv6 sections, including DNS, firewall, public/dynamic address, TLS, and external verification guidance. The Node port must remain private.
 
 ## Step 12.0 complete
 
