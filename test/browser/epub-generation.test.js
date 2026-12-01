@@ -5,7 +5,6 @@ import { generateEditedEpub } from "../../src/services/epub/generate.js";
 import { openZipArchive } from "../../src/services/epub/zip-archive.js";
 import { runAdditionalGenerationTests } from "./epub-generation-extra.js";
 import { runRevisionTests } from "./epub-revisions.test.js";
-
 export async function runBrowserGenerationTests() {
   const overlay = await (await fetch("/overlay.svg")).text();
   const image = new Uint8Array(await (await fetch("/artworks/snow_lake.png")).arrayBuffer());
@@ -34,6 +33,10 @@ export async function runBrowserGenerationTests() {
   check(cards[0].textContent === "1" && cards[1].textContent === "2", "day labels");
   check(cards[0].getElementsByTagNameNS("*", "image").length === 2, "card images");
   check(cards[0].getElementsByTagNameNS("*", "text")[0].getAttribute("opacity") === "0.4", "opacity");
+  const shadow = cards[0].getElementsByTagNameNS("*", "text")[0].getAttribute("style");
+  check(shadow.includes("3.125px 3.125px 9.375px #") &&
+    shadow === cards[0].getElementsByTagNameNS("*", "image")[1].getAttribute("style"), "matching shadows");
+  check(cards[1].getElementsByTagNameNS("*", "text")[0].getAttribute("style").endsWith("#000000)"), "white shadow");
   const opf = xml(await zip.readText("OPS/package.opf"));
   const originalOpf = xml(await originalZip.readText("OPS/package.opf"));
   for (const selector of ["manifest > item", "spine > itemref"]) {

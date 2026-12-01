@@ -1,6 +1,6 @@
 import { messages } from "./i18n-messages.js";
 import { divideBook, loadPlanSource } from "./plan-source.js";
-import { initializePrint } from "./preview-print.js";
+import { initializePdf } from "./pdf-control.js";
 import { initializeDividerDesign } from "./divider-design.js";
 import { initializeCardPreview } from "./divider-card-preview.js";
 import { cardGroups } from "./card-groups.js";
@@ -21,23 +21,24 @@ async function loadDesign() {
   if (division.error) return showError(division.error, division.source);
   const { book } = plan.payload;
   const groups = cardGroups(division.days);
-  const form = document.querySelector("[data-preview-print]");
+  const form = document.querySelector("[data-pdf-form]");
   const fallback = document.querySelector("[data-design-size-fallback]");
   const back = document.querySelector("[data-design-back]");
   if (plan.payload.savedId) back.href = `/preview.html?id=${encodeURIComponent(plan.payload.savedId)}`;
   let preview;
   let epubGeneration;
+  let pdf;
   const design = await initializeDividerDesign(
-    currentMessages, () => { preview?.refresh(); epubGeneration?.invalidate(); },
+    currentMessages, () => { preview?.refresh(); epubGeneration?.invalidate(); pdf?.invalidate(); },
     plan.payload.design, plan.payload.savedId,
   );
   preview = initializeCardPreview(groups, currentMessages, () => {
     const shape = cardShape(form);
-    fallback.hidden = !shape.fallback || form.elements.size.value !== "book";
+    fallback.hidden = !shape.fallback || !["book", "custom"].includes(form.elements.size.value);
     return { artworkFor: design.selection.forCard, opacity: design.opacity(), ratio: shape.ratio,
       color: design.color };
   });
-  initializePrint(() => ({ book, days: division.days }), currentMessages);
+  pdf = initializePdf(form, groups, design, currentMessages, book);
   epubGeneration = initializeEpubGeneration({
     payload: plan.payload, days: division.days, design,
     ratio: () => cardShape(form).ratio, text: currentMessages,

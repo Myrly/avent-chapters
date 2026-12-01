@@ -23,12 +23,12 @@ This project aims to let anyone divide any book into however many days they wish
 07.1. Let users choose a built-in PNG design from `artworks/*.png` or upload a custom PNG, preview it with cover/crop, and set its transparency (0% by default). Step 07.3 persists the design with saved plans; the existing plain-text print output still excludes artwork.
 07.2. Add a separate design page (opened from the preview) with card size, several selectable artworks cycling across cards, and a one-card-at-a-time preview that centers the supplied overlay above the design with the day number (or range) as text at its center.
 07.3. Persist design settings with saved divisions and custom PNG blobs in browser-local IndexedDB; deletion cleans up the selected plan's artwork.
-07.4. Recolor the SVG overlay and day number together, using per-background automatic contrast or a global manual override; apply overlay/number transparency and black shadows, and localize gallery names.
+07.4. Recolor the SVG overlay and day number together, using per-background automatic contrast or a global manual override; apply overlay/number transparency and contrasting shadows, and localize gallery names.
 07.5. Limit automatic overlay colors to black, white, and dominant colors sampled from the whole artwork.
 08. Implement EPUB editing that adds a designed numbered day separator using the selected PNG background, fixed overlay, and dynamic day number.
 09. Download the locally generated EPUB with a safe filename; remove the retained original only after the user confirms the download was saved or deletes the plan.
 Bonus. Remove plan duplication while retaining existing copies; simplify preview rows on small screens without reducing details in the dialog.
 10. Build on browser print sizing to generate a dedicated PDF with custom size or an A4 grid. Reuse the selected background, transparency, overlay, and dynamic day number.
 11. Button to Download the pdf
-12. Run an end-to-end static build and release review; verify primary flows, tests, privacy boundaries, and remaining limitations.
+12. Completed: end-to-end static build and release review; primary flows, tests, privacy boundaries, and limitations reviewed.
 13. Write `deploy.md` with deployment instructions for GitHub Pages using Actions and Linux servers using Nginx or the existing Node.js static server. GitHub Pages guidance covers root-path sites only; repository project sites under `/repo/` are not currently supported.

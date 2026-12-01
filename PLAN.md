@@ -1,6 +1,6 @@
 # Implementation Plan
 
-**step 10.0**
+**step 13.0**
 
 ## How to use this plan
 - This file is split into implementation prompts. Steps 1.0 and 1.1 establish the static build and core calculation spike; complete step 1.5, then step 1.6, before moving to step 2.0.
@@ -623,7 +623,7 @@ Restore the preset/custom image and transparency when reopening a division. Clon
 
 ## Step 7.4 — Recoloring overlay and naming gallery designs
 
-Replace the PNG overlay with the supplied monochrome `overlay.svg`. Tint the SVG and live day text using the same color, and add black shadows to each. The transparency slider affects both overlay and number, including their shadows, while the background stays opaque.
+Replace the PNG overlay with the supplied monochrome `overlay.svg`. Tint the SVG and live day text using the same color, and add matching contrasting shadows to each (updated after step 11.0). The transparency slider affects both overlay and number, including their shadows, while the background stays opaque.
 
 Automatic mode calculates a color separately for each card's background from the centered, cover-cropped overlay area. Step 7.5 replaces the original fixed saturated-color candidates with black, white, and dominant colors from the whole artwork; transparent overlay-area pixels are composited on the plain-card color. A manual color overrides every card until reset to automatic. Save the manual override or automatic mode with explicit design saving. Version 1 designs restore with 0% overlay transparency and automatic color; their artwork selections are preserved.
 
@@ -631,7 +631,7 @@ Map supplied gallery filenames to localized French and English names without cha
 
 **Acceptance checks**
 - Switching cards recalculates automatic color for each background and manual selection applies to all; reset restores per-background automatic color.
-- Overlay and day number have matching color and transparency, with black shadows; the selected background remains opaque.
+- Overlay and day number have matching color and transparency, with contrasting shadows; the selected background remains opaque.
 - Reloading a saved version 2 design restores color mode/override and overlay transparency; version 1 records remain valid.
 - Gallery names update with the current language; saved preset IDs and custom filenames remain unchanged.
 - Tests cover color analysis, transparent pixels, the override/reset flow, saved versions, localization, and the composed preview.
@@ -652,7 +652,7 @@ Keep the per-background calculation, manual override/reset, persisted settings, 
 Add a designed numbered day separator to the user's EPUB.
 
 **Implementation prompt**
-Read the original EPUB ZIP. Preserve package metadata and spine order. At boundaries within an existing XHTML spine file, insert the separator card inline before the chapter rather than splitting the file. At file-start boundaries, separate XHTML spine items may be used. Add part-level entries in the EPUB table of contents above the associated chapters and appropriate EPUB semantics; support EPUB 3 navigation and EPUB 2 NCX where present. Reader software may interpret these semantics differently, so do not claim universal reader behavior without testing. Use the shared step 7 design: include the selected PNG background (preset or restored custom upload), the supplied recolorable `overlay.svg`, and the day number as text centered in the overlay. Apply the saved overlay/number color, transparency, and black shadows; compute automatic color per background using the preview algorithm. Bundle image files in the package and never reference remote assets. If printed page mapping is only estimated, mark separators as planned reading positions rather than absolute physical insertion.
+Read the original EPUB ZIP. Preserve package metadata and spine order. At boundaries within an existing XHTML spine file, insert the separator card inline before the chapter rather than splitting the file. At file-start boundaries, separate XHTML spine items may be used. Add part-level entries in the EPUB table of contents above the associated chapters and appropriate EPUB semantics; support EPUB 3 navigation and EPUB 2 NCX where present. Reader software may interpret these semantics differently, so do not claim universal reader behavior without testing. Use the shared step 7 design: include the selected PNG background (preset or restored custom upload), the supplied recolorable `overlay.svg`, and the day number as text centered in the overlay. Apply the saved overlay/number color, transparency, and contrasting shadows; compute automatic color per background using the preview algorithm. Bundle image files in the package and never reference remote assets. If printed page mapping is only estimated, mark separators as planned reading positions rather than absolute physical insertion.
 
 For a multi-day chapter group, insert only one separator at the group's start and show its day range; do not insert invented dividers within the chapter.
 
@@ -722,11 +722,13 @@ The ZIP rewriter now accepts and preserves general-purpose bit 4 on stored and d
 
 ## Step 10.0 — Printable card PDF layout
 
+**Complete:** The supervisor specified artwork-only cards (no book/page/chapter text) and fixed-size grids. PDF generation, sizing controls, native output checks, and supervisor viewer/print verification are complete; see NEXT.md for testing limitations.
+
 **Goal**
 Generate a printable PDF with configurable card size.
 
 **Implementation prompt**
-Build on step 7.0's browser print sizing and A4 tiling; do not duplicate or regress its A5/A6 and book-dimension controls. Add a PDF layout adapter that can also divide an A4 page into an integer grid selected by the user. Support all card fields: day number, book title, start/end page, and optional section title. Use the same step 7 background image, overlay/number transparency, color, shadow, centered `overlay.svg`, and dynamic day-number composition as the preview. Use millimetre inputs and make the preview match print dimensions. Provide crop guides or cut lines when useful.
+Build on step 7.0's browser print sizing and A4 tiling; do not duplicate or regress its A5/A6 and book-dimension controls. Add a PDF layout adapter that can also divide an A4 page into an integer grid selected by the user. As clarified by the supervisor, cards contain artwork and day numbers only; book, page, and chapter details remain on the website. Use the same step 7 background image, overlay/number transparency, color, shadow, centered `overlay.svg`, and dynamic day-number composition as the preview. Use millimetre inputs and make the preview match print dimensions. Provide crop guides or cut lines when useful.
 
 For a multi-day chapter group, create one card labeled with the day range, not a separate divider for each day inside the chapter.
 
@@ -755,6 +757,8 @@ Fix only PDF/card-layout problems found in step 10.0. Add real page-size fixture
 
 ## Step 11.0 — Download PDF
 
+**Complete:** The design page offers a primary local PDF download and a separate print-viewer link, sharing the generated PDF and invalidation lifecycle.
+
 **Goal**
 Finish the PDF export flow.
 
@@ -770,6 +774,8 @@ Connect generated cards to a Blob download. Name the PDF safely and show progres
 ---
 
 ## Step 12.0 — End-to-end static build and release review
+
+**Complete:** The static build, routes, browser workflows, storage/privacy boundaries, and known limitations were reviewed. The disconnected plain-text print path was removed, and README.md now records the verified hosting, privacy, compatibility, and limitation notes.
 
 **Goal**
 Verify the complete app and remove unfinished placeholders.

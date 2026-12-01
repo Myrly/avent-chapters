@@ -22,3 +22,14 @@ test("uses requested book dimensions and rejects invalid or oversize values", ()
   assert.equal(printLayout("book", "100", "200", "2"), null);
   assert.equal(printLayout("unknown"), null);
 });
+
+test("custom dimensions and fixed grids retain card sizes and reject grids that cannot fit", () => {
+  const layout = printLayout("custom", "70", "100", "1", { columns: 2, rows: 2 });
+  assert.deepEqual([layout.width, layout.height, layout.columns, layout.rows, layout.count],
+    [70, 100, 2, 2, 4]);
+  assert.equal(printLayout("custom", "70", "100", "1", { columns: 4, rows: 2 }), null);
+  assert.equal(printLayout("custom", "70", "100", "1", { columns: 2.5, rows: 2 }), null);
+  assert.equal(printLayout("custom", "0", "100", "1"), null);
+  const rotated = printLayout("a5", "", "", "", { columns: 1, rows: 2 });
+  assert.equal(rotated.rotate, true);
+});

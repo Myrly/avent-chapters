@@ -74,6 +74,7 @@ h1 { max-width: 12ch; font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 0.95; 
   box-shadow: 5px 5px 0 var(--ink);
   padding: 0.8rem 1rem;
   font-family: ui-monospace, monospace;
+  font-size: 1rem;
   font-weight: 900;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -81,4 +82,4 @@ h1 { max-width: 12ch; font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 0.95; 
 .button:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--ink); }
 .button:focus-visible { outline: 4px solid var(--detail); outline-offset: 4px; }
 .button-secondary { background: var(--pink); color: var(--ink); }
-.button-small { font-size: 0.85rem; padding: 0.55rem 0.75rem; }
+.button-small { padding: 0.55rem 0.75rem; }

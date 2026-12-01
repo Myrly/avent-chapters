@@ -10,7 +10,7 @@
 }
 .divider-gallery button {
   min-width: 0; border: 3px solid var(--ink); background: #fff8fb; color: var(--ink);
-  padding: 0.5rem; font: inherit; font-weight: 900; overflow-wrap: anywhere; cursor: pointer;
+  padding: 0.5rem; font: inherit; font-size: 1rem; font-weight: 900; overflow-wrap: anywhere; cursor: pointer;
 }
 .divider-gallery button[aria-pressed="true"] { background: var(--pink); box-shadow: 4px 4px 0 var(--ink); }
 .divider-gallery button:focus-visible { outline: 4px solid var(--detail); outline-offset: 3px; }
@@ -43,11 +43,11 @@
   mask: url("/assets/overlay.svg") center / contain no-repeat;
 }
 .divider-card-overlay-shadow {
-  position: absolute; inset: 0; filter: drop-shadow(2px 2px 2px #000); pointer-events: none;
+  position: absolute; inset: 0; filter: drop-shadow(0.3125cqw 0.3125cqw 0.9375cqw var(--overlay-shadow-color)); pointer-events: none;
 }
 .divider-card-number {
   color: var(--overlay-color); text-align: center; font: 900 18cqw/1 Georgia, serif;
-  text-shadow: 2px 2px 2px #000;
+  text-shadow: 0.3125cqw 0.3125cqw 0.9375cqw var(--overlay-shadow-color);
 }
 .divider-card-number.is-range { font-size: 10cqw; }
 .preview-print .button[type="submit"] { cursor: pointer; }

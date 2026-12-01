@@ -39,6 +39,12 @@ await cp(new URL("../public/assets/", import.meta.url), new URL("assets/", dist)
 await cp(new URL("../public/scripts/", import.meta.url), new URL("scripts/", dist), {
   recursive: true,
 });
+// Preserve the EPUB module's source-relative import of the shared shadow helper.
+await mkdir(new URL("scripts/public/scripts/", dist), { recursive: true });
+await cp(new URL("../public/scripts/card-shadow.js", import.meta.url),
+  new URL("scripts/public/scripts/card-shadow.js", dist));
+await cp(new URL("../node_modules/pdf-lib/dist/pdf-lib.min.js", import.meta.url),
+  new URL("scripts/pdf-lib.min.js", dist));
 await cp(new URL("../src/data/models/", import.meta.url), new URL("scripts/domain/data/models/", dist), {
   recursive: true,
 });

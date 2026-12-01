@@ -1,6 +1,28 @@
 # Next Implementation Step
 
-Continue with step 10.0 in PLAN.md: printable card PDF layout.
+Continue with step 13.0 in PLAN.md: deployment documentation.
+
+## Step 12.0 complete
+
+- Rebuilt the static distribution and verified `npm run serve`, every generated page, shared scripts, PDF library and gallery assets. The static server rejects POST requests; the removed plain-text print module and route are absent.
+- All 127 Node tests pass. Browser checks exercised EPUB 3/2 generation, malformed EPUB errors, EPUB download/retry/cancellation, saved-plan and custom-artwork persistence across reloads, manual entry, PDF generation/download, shadow rendering, and responsive button/spacing checks.
+- Small (2.7 KiB), medium (1 MiB), and large (20 MiB) EPUB fixtures were generated and reparsed in-browser. The medium and large fixtures preserved the untouched entry's checksum and compressed size.
+- Browser smoke checks observed same-origin asset requests only and no uploads or external requests. Storage fallback and unsupported PDF dimensions are covered by unit tests. The supervisor confirmed PDF viewing/printing; the integrated test browser PDF renderer remains unreliable. See README.md for browser/API limits, EPUB constraints, and privacy details.
+
+## Step 11.0 complete
+
+- The design page prepares one local PDF, then offers a primary download and a separate viewer for printing. The download filename uses the same sanitization and 200-byte UTF-8 limit as EPUB downloads. A download request is reported without claiming that the browser saved the file.
+- Layout or design changes and regeneration invalidate both links and revoke the previous Blob URL. Changes during generation discard its result; failed generation preserves the settings and allows retry. A page restored from the back-forward cache retains its valid PDF.
+- Browser tests parsed the downloadable Blob into a two-page PDF, checked both links, filename, invalidation, retry, and in-flight changes. A real UI download was requested, but the integrated browser did not confirm a saved file; its PDF viewer previously crashed. The supervisor confirmed viewing and printing during step 10.0.
+
+## Step 10.0 complete
+
+- The supervisor clarified that printed PDF cards should contain only the designed card: no book title, page range, or chapter text. Readers use the website to find the corresponding pages. Multi-day groups still use one range-numbered card.
+- The supervisor approved adding a PDF library for browser-local generation. `pdf-lib` is installed and copied into the static build.
+- The design page offers custom millimetre sizes and fixed-size A4 grids, retaining automatic tiling and A5/A6/book sizing. It generates an artwork-only PDF, opens the result in a separate viewer, and warns below 300 effective artwork DPI. Background PNGs retain their original resolution; centered overlays and numbers are rasterized at 200 DPI to limit memory use.
+- Browser fixture checks parsed A4 size, pagination, clipping rectangles, rotated cards, grouped days, artwork resolution, and DPI calculation. Native macOS `sips` rendered generated A5 rotated cards, A6 artwork cards, and a 90 x 90 mm custom grid; their first pages showed correct placement, cropping, numbers, colors, and shadows. Both the A6 and custom fixtures had additional pages, but only their first pages were visually inspected.
+- Chromium in the integrated browser crashed when navigating directly to a generated PDF, as it previously did inside an iframe. Popup automation did not expose a separate viewer. The supervisor subsequently reported that the PDF viewer opened and looked correct and that printing at 100% was correct; the browser and printer were not specified.
+- The obsolete plain-text print module was removed during the release review; printed cards contain artwork and day numbers only.
 
 ## EPUB download handoff
 
@@ -32,11 +54,11 @@ Step 7.0 adds accessible grouped-day details and in-memory day-count regeneratio
 
 On screens up to 700px, preview rows show only day/range and starting page for manual plans, or day/range and first/last chapter for EPUB plans. Full summaries remain in the details dialog and on wider screens.
 
-The preview prints one plain-text card per group using the browser's print/Save as PDF dialog. A5, A6, and book dimensions at 90% or 100% tile onto portrait A4 without margins or gaps, rotating when beneficial; oversize dimensions and text overflow are rejected. Since step 7.2 these print controls live on the design page (`design.html`), not the preview page. Artwork composition on printed cards and dedicated PDF generation remain later steps. Actual PDF output could not be inspected with the available browser protocol; verify generated output and printer clipping when possible.
+The design page now generates an artwork-only A4 PDF, one card per group, with automatic or fixed-grid tiling and A5, A6, custom, and 90%/100% book dimensions. Native rendering of representative first pages was checked; the supervisor confirmed the viewer and physical print worked.
 
-Steps 7.1–7.5 add the design page and persist design settings with saved plans. The static build copies PNGs from root `artworks/` (leaving originals in place) and generates `assets/gallery/manifest.json`; it copies root `overlay.svg` to `assets/overlay.svg`. Custom uploads are PNG-signature and browser-decode checked locally; invalid files report an error and keep the existing selection. Several artworks cycle card by card in selection order. Explicit Save Design stores versioned settings in the saved plan and custom PNG blobs in IndexedDB; old plans without design settings restore to an empty design. Deletion removes only that plan's saved artwork. If IndexedDB fails, the current preview remains usable but persistence is reported as failed. Artwork is still excluded from the plain-text print output until step 10.
+Steps 7.1–7.5 add the design page and persist design settings with saved plans. The static build copies PNGs from root `artworks/` (leaving originals in place) and generates `assets/gallery/manifest.json`; it copies root `overlay.svg` to `assets/overlay.svg`. Custom uploads are PNG-signature and browser-decode checked locally; invalid files report an error and keep the existing selection. Several artworks cycle card by card in selection order. Explicit Save Design stores versioned settings in the saved plan and custom PNG blobs in IndexedDB; old plans without design settings restore to an empty design. Deletion removes only that plan's saved artwork. If IndexedDB fails, the current preview remains usable but persistence is reported as failed.
 
-The design page loads the plan with `plan-source.js` (saved ID or session handoff) and shows one composed card at a time: an opaque, cover-cropped background; a centered SVG overlay (60% of card width, its own ratio); and the live day number/range. The overlay and number share the chosen color, opacity `1 - transparency / 100`, and black shadows. Automatic color is selected per background by choosing the greatest squared RGB distance from the visible centered overlay area's mean among black, white, and dominant whole-artwork colors; see `divider-color.js` for alpha-weighted binning and thresholds. Custom color overrides all cards until reset. Version 1 saved designs reset overlay transparency to 0% and use automatic color, keeping artwork. If `overlay.svg` is missing or invalid, the card is replaced by a localized unavailable message. Gallery names are localized while stable filename IDs are preserved. Reuse these composition and color rules in EPUB and PDF output.
+The design page loads the plan with `plan-source.js` (saved ID or session handoff) and shows one composed card at a time: an opaque, cover-cropped background; a centered SVG overlay (60% of card width, its own ratio); and the live day number/range. The overlay and number share the chosen color, opacity `1 - transparency / 100`, and matching contrasting shadows. The shared shadow color preserves hue/saturation and maps dark HSL lightness to 75–100% and light HSL lightness to 0–25%. Automatic color is selected per background by choosing the greatest squared RGB distance from the visible centered overlay area's mean among black, white, and dominant whole-artwork colors; see `divider-color.js` for alpha-weighted binning and thresholds. Custom color overrides all cards until reset. Version 1 saved designs reset overlay transparency to 0% and use automatic color, keeping artwork. If `overlay.svg` is missing or invalid, the card is replaced by a localized unavailable message. Gallery names are localized while stable filename IDs are preserved. Reuse these composition and color rules in EPUB and PDF output.
 
 The browser connection timed out during step 7.4; visually verify SVG alignment, color/shadows, and narrow-screen layout when browser access is available.
 

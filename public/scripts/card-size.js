@@ -4,8 +4,8 @@ import { printLayout } from "./print-layout.js";
 export function cardShape(form) {
   const { size, width, height, scale } = form.elements;
   if (size.value === "a5" || size.value === "a6") {
-    const a6 = printLayout("a6");
-    return { ratio: a6.width / a6.height, fallback: false };
+    const layout = printLayout(size.value);
+    return { ratio: layout.width / layout.height, fallback: false };
   }
   const layout = printLayout(size.value, width.value, height.value, scale.value);
   const used = layout || printLayout("a6");

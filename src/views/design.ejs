@@ -7,25 +7,39 @@
   <a class="button" href="/manual.html" data-design-input hidden data-i18n="preview.back">Modifier les données</a>
   <div data-design-results hidden>
     <p class="status-message" data-design-summary></p>
-    <form class="preview-print" id="print-form" data-preview-print>
+    <form class="preview-print" id="print-form" data-pdf-form>
       <h2 data-i18n="design.size_title">Format des cartes</h2>
       <label class="form-field"><span data-i18n="preview.card_size">Format des cartes</span>
         <select name="size">
           <option value="a5">A5</option><option value="a6">A6</option>
           <option value="book" data-i18n="preview.size_book">Taille du livre</option>
+          <option value="custom" data-i18n="pdf.custom">Dimensions personnalisées</option>
         </select>
       </label>
       <div class="manual-fields" data-book-size hidden>
-        <label class="form-field"><span data-i18n="preview.book_width">Largeur du livre (mm)</span>
+        <label class="form-field"><span data-size-width data-i18n="preview.book_width">Largeur du livre (mm)</span>
           <input type="number" name="width" min="0.1" step="any">
         </label>
-        <label class="form-field"><span data-i18n="preview.book_height">Hauteur du livre (mm)</span>
+        <label class="form-field"><span data-size-height data-i18n="preview.book_height">Hauteur du livre (mm)</span>
           <input type="number" name="height" min="0.1" step="any">
         </label>
-        <label class="form-field"><span data-i18n="preview.book_scale">Taille de la carte</span>
+        <label class="form-field" data-book-scale><span data-i18n="preview.book_scale">Taille de la carte</span>
           <select name="scale"><option value="1">100 %</option><option value="0.9">90 %</option></select>
         </label>
       </div>
+      <label class="form-field"><span data-i18n="pdf.arrangement">Disposition sur A4</span>
+        <select name="arrangement"><option value="auto" data-i18n="pdf.auto">Automatique</option>
+          <option value="grid" data-i18n="pdf.grid">Grille personnalisée</option></select>
+      </label>
+      <div class="manual-fields" data-grid-fields hidden>
+        <label class="form-field"><span data-i18n="pdf.columns">Colonnes</span>
+          <input type="number" name="columns" min="1" step="1" value="1">
+        </label>
+        <label class="form-field"><span data-i18n="pdf.rows">Lignes</span>
+          <input type="number" name="rows" min="1" step="1" value="1">
+        </label>
+      </div>
+      <p class="status-message" data-pdf-dimensions role="status"></p>
       <p class="status-message" data-design-size-fallback data-i18n="design.size_fallback" hidden>Dimensions invalides : l'aperçu utilise le format A6.</p>
     </form>
     ${include("partials/divider-design")}
@@ -63,9 +77,14 @@
     <section class="preview-print">
       <h2 data-i18n="preview.print_title">Imprimer les cartes</h2>
       <p data-i18n="preview.print_help">A4 sans marges ni espacement. Choisissez l'échelle 100 % ; votre imprimante peut couper les bords.</p>
-      <p class="status-error" data-preview-print-error role="alert" hidden></p>
+      <p class="status-error" data-pdf-error role="alert" hidden></p>
+      <p class="status-message" data-pdf-status role="status" hidden></p>
+      <p class="status-message" data-pdf-warning role="status" hidden></p>
       <div class="action-row">
-        <button class="button" type="submit" form="print-form" data-i18n="preview.print">Imprimer / enregistrer en PDF</button>
+        <button class="button button-secondary" type="submit" form="print-form" data-i18n="pdf.prepare">Préparer le PDF</button>
+        <a class="button" data-pdf-download data-i18n="pdf.download" hidden>Télécharger le PDF</a>
+        <a class="button button-secondary" data-pdf-preview target="_blank" rel="noopener"
+          data-i18n="pdf.open_preview" hidden>Ouvrir le PDF pour imprimer</a>
       </div>
     </section>
   </div>
@@ -74,6 +93,6 @@
     <a class="button button-secondary" href="/index.html" data-i18n="common.home">Retour à l'accueil</a>
   </div>
 </section>
-<div class="print-output" data-print-output aria-hidden="true"></div>
+<script src="/scripts/pdf-lib.min.js"></script>
 <script type="module" src="/scripts/design.js"></script>
 ` }) %>

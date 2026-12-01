@@ -32,7 +32,7 @@
 .epub-download-actions > * { max-width: 100%; overflow-wrap: anywhere; }
 .preview-day-button {
   display: block; width: 100%; padding: 0; border: 0; background: transparent;
-  color: inherit; text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere;
+  color: inherit; text-align: left; font: inherit; font-size: 1rem; cursor: pointer; overflow-wrap: anywhere;
 }
 .preview-day-button:focus-visible { outline: 4px solid var(--detail); outline-offset: 4px; }
 .preview-day-compact { display: none; }
@@ -48,20 +48,3 @@
 }
 .preview-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 .preview-dialog p, .preview-dialog li { overflow-wrap: anywhere; }
-.print-output { position: fixed; top: 0; left: -100000px; visibility: hidden; }
-.print-sheet { position: relative; width: 210mm; height: 297mm; background: white; }
-.print-slot { position: absolute; }
-.print-card {
-  position: absolute; top: 0; left: 0; transform-origin: top left;
-  border: 1px solid black; padding: 5mm; color: black; background: white;
-  overflow-wrap: anywhere; font: 12pt Georgia, serif;
-}
-.print-card h2 { margin: 0 0 4mm; font-size: 16pt; }
-.print-card p { margin: 0; }
-@page { size: A4 portrait; margin: 0; }
-@media print {
-  body.printing-cards > :not(.print-output) { display: none !important; }
-  body.printing-cards .print-output { position: static; visibility: visible; }
-  .print-sheet { break-after: page; page-break-after: always; }
-  .print-sheet:last-child { break-after: auto; page-break-after: auto; }
-}

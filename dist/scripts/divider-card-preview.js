@@ -1,6 +1,7 @@
 import { decodeImage } from "./divider-image.js";
 import { groupLabel, groupNumber } from "./card-groups.js";
 import { artworkColor } from "./divider-color.js";
+import { cardShadowColor } from "./card-shadow.js";
 
 const OVERLAY_URL = "/assets/overlay.svg";
 
@@ -50,6 +51,7 @@ export function initializeCardPreview(groups, getText, getView) {
     view.color.showAutomatic(color);
     view.color.showError(!view.color.override() && Boolean(entry?.failed));
     card.style.setProperty("--overlay-color", color);
+    card.style.setProperty("--overlay-shadow-color", cardShadowColor(color));
     overlayShadow.style.opacity = String(view.opacity);
     number.style.opacity = String(view.opacity);
     number.textContent = groupNumber(group);

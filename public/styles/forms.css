@@ -16,6 +16,7 @@
   font: inherit;
 }
 .form-field select { cursor: pointer; }
+.form-field input[type="file"]::file-selector-button { font: inherit; }
 .form-field input:focus-visible, .form-field select:focus-visible,
 .brutal-checkbox:focus-visible {
   outline: 4px solid var(--detail);

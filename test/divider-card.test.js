@@ -5,6 +5,7 @@ import { cardShape } from "../public/scripts/card-size.js";
 import { initializeCardPreview } from "../public/scripts/divider-card-preview.js";
 import { messages } from "../public/scripts/i18n-messages.js";
 import { previewHarness } from "./helpers/divider-preview-harness.js";
+import { cardShadowColor } from "../public/scripts/card-shadow.js";
 
 const days = [
   { day: 1, groupStartDay: 1, groupEndDay: 1 },
@@ -26,7 +27,7 @@ test("card shape follows the card size and falls back to A6 for invalid book dim
     elements: { size: { value: size }, width: { value: width }, height: { value: height }, scale: { value: scale } },
   });
   assert.equal(cardShape(form("a6")).ratio, 105 / 148);
-  assert.equal(cardShape(form("a5")).ratio, 105 / 148);
+  assert.equal(cardShape(form("a5")).ratio, 148 / 210);
   assert.deepEqual(cardShape(form("book", "100", "200", "0.9")), { ratio: 0.5, fallback: false });
   assert.deepEqual(cardShape(form("book", "", "200")), { ratio: 105 / 148, fallback: true });
 });
@@ -47,6 +48,7 @@ test("card preview applies overlay color and transparency without fading the bac
     assert.equal(nodes["[data-card-overlay-shadow]"].style.opacity, "0.25");
     assert.equal(nodes["[data-card-number]"].style.opacity, "0.25");
     assert.equal(nodes["[data-divider-card]"].style["--overlay-color"], "#abcdef");
+    assert.equal(nodes["[data-divider-card]"].style["--overlay-shadow-color"], cardShadowColor("#abcdef"));
     assert.equal(nodes["[data-divider-card]"].style.aspectRatio, "0.5");
     assert.equal(nodes["[data-card-number]"].textContent, "1");
     assert.equal(nodes["[data-card-previous]"].disabled, true);
@@ -61,6 +63,15 @@ test("card preview applies overlay color and transparency without fading the bac
   } finally {
     restore();
   }
+});
+
+test("card shadows invert lightness while keeping hue and saturation, including midtones", () => {
+  assert.equal(cardShadowColor("#000000"), "#ffffff");
+  assert.equal(cardShadowColor("#ffffff"), "#000000");
+  assert.equal(cardShadowColor("#800000"), "#ffbfbf");
+  assert.equal(cardShadowColor("#ff0000"), "#800000");
+  assert.equal(cardShadowColor("#bfbfbf"), "#202020");
+  assert.throws(() => cardShadowColor("red"), TypeError);
 });
 
 test("a missing overlay hides the card and reports the unavailable state", async () => {

@@ -32,6 +32,9 @@ export async function runAdditionalGenerationTests(overlay, image) {
       const svg = xml(await zip.readText("OPS/livrent/card-1.svg"));
       check(svg.documentElement.localName === "svg" && svg.querySelector("text").textContent.includes("–"),
         "EPUB 2 external SVG range");
+      check(svg.querySelector("text").getAttribute("style").includes("#d4e5f6") &&
+        svg.getElementsByTagNameNS("*", "image")[1].getAttribute("style").includes("#d4e5f6"),
+      "EPUB 2 text and overlay shadows");
       check([...opf.getElementsByTagNameNS("*", "item")].some((item) =>
         item.getAttribute("href") === "livrent/card-1.svg"), "EPUB 2 SVG manifest");
     }

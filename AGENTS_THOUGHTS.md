@@ -331,3 +331,66 @@
 - Ambiguity: no exact spacing was specified; existing design-system gaps were reused. Rating: 5.5/6.
 - Markdown context: the responsive and neobrutalist guidelines identified the intended styling constraints. Rating: 6/6.
 - Validation: the static build and 123 Node tests pass. Chromium checks covered French and English, 320–1440px widths, manual and EPUB workflows, errors, dialogs, previews, design and download confirmation. Other browsers were not tested.
+
+## Step 10.0 groundwork (incomplete)
+
+- Added tested custom-size and fixed-grid calculations to the existing A4 layout helper without changing the existing print interface. The supervisor requested artwork-only cards and approved a browser-local PDF library; these requirements still need implementation.
+- Problem description: the roadmap specified dimensions, rendering, and resolution requirements. Rating: 5.5/6.
+- Ambiguity: card text, PDF approach, and grid sizing were clarified with the supervisor. Rating: 6/6.
+- Markdown context: the existing print limitations and preview composition were documented. Rating: 6/6.
+- Validation: eight targeted layout, preview, and print tests pass. The PDF, controls, DPI warnings, and real-output validation remain outstanding.
+
+## Step 10.0 continued (incomplete)
+
+- Added custom sizing, fixed-grid controls, local pdf-lib generation, original-resolution PNG embedding, 200-DPI overlay rasterization, grouped cards, and below-300-DPI warnings. A separate viewer replaces an embedded preview after Chromium repeatedly crashed while displaying the PDF.
+- Problem description: the handoff stated the required continuation and remaining checks. Rating: 6/6.
+- Ambiguity: earlier supervisor decisions resolved the card contents and grid behavior. Rating: 6/6.
+- Markdown context: the handoff documented the existing layout and composition. Rating: 6/6.
+- Validation: 125 Node tests and the build pass. Browser fixtures checked PDF geometry, pagination, rotation, clipping, source artwork resolution, DPI, custom controls, and a 24-card blank-background file. PDF viewer rendering and printing remain unverified after the embedded-viewer crashes; step 10.0 remains open.
+
+## Step 10.0 output verification (incomplete)
+
+- Native macOS rendering of generated PDF first pages showed the rotated A5, A6 artwork grid, grouped day numbers, and custom 90 x 90 mm grid. The integrated browser still crashed when navigating directly to the generated PDF, so an ordinary browser viewer and actual printing require supervisor verification.
+- Problem description: the handoff clearly identified the remaining checks. Rating: 6/6.
+- Ambiguity: existing supervisor decisions specify the card content and grid behavior; printer and viewer compatibility require real-world testing. Rating: 6/6.
+- Markdown context: the handoff and plan documented the incomplete verification and constraints. Rating: 6/6.
+- Validation: 125 Node tests and the existing PDF browser fixture pass. First pages were independently rendered, but the additional pages were not visually inspected and printing remains unverified.
+
+## Step 10.0 completion
+
+- The supervisor confirmed the PDF viewer opened and looked correct and printing at 100% was correct. The browser and printer were not specified; integrated Chromium still crashes on the PDF viewer.
+- Problem description: the handoff clearly identified the remaining checks. Rating: 6/6.
+- Ambiguity: the supervisor's confirmation resolved the viewer and print verification blocker. Rating: 6/6.
+- Markdown context: the plan and handoff documented the scope and limitations. Rating: 6/6.
+- Validation: 125 Node tests and the PDF browser fixture pass; representative PDF first pages were rendered natively and the supervisor confirmed viewing and printing.
+
+## Step 11.0 PDF download
+
+- Added a primary PDF download and separate print-viewer link sharing one Blob URL, with EPUB-compatible safe naming, progress and honest download-request status. Both links are invalidated on design or layout changes and regeneration; failures preserve settings and back-forward cache restores keep valid links.
+- Problem description: the plan described the download, print, invalidation, and failure requirements. Rating: 6/6.
+- Ambiguity: none blocking; the existing PDF viewer and EPUB filename conventions supplied the implementation pattern. Rating: 6/6.
+- Markdown context: the plan, handoff, architecture, and UI guidelines provided sufficient context. Rating: 6/6.
+- Validation: 126 Node tests and the build pass. Browser checks parsed a multipage downloadable Blob and covered regeneration, stale URL revocation, in-flight changes, failure and retry, French/English UI, and 320px layout. A download was requested, but saving it was not independently confirmed; the integrated PDF viewer remains unverified as noted in step 10.0.
+
+## Card shadows and button typography
+
+- Updated preview, PDF, and EPUB shadows using a shared hue/saturation-preserving contrasting-lightness rule. Reduced offset and increased blur proportionally; standardized button, button-link, gallery, preview-row, and file-picker text at 1rem while retaining compact padding.
+- Problem description: the desired shadow behavior and consistent button sizing were clear. Rating: 5.5/6.
+- Ambiguity: midtone contrast and exact shadow softness needed clarification; the supervisor approved the chosen ranges and dimensions. Rating: 6/6.
+- Markdown context: architecture, style, and handoff documented the existing rendering and UI patterns. Rating: 6/6.
+- Validation: 128 Node tests and the build pass. Browser checks covered preview colors, PDF shadow pixels, generated EPUB shadows, and button sizing/spacing at 320–1440px across pages and populated manual/EPUB views. EPUB-reader effects remain reader-dependent.
+
+## Step 12.0 release review
+
+- Rebuilt and served the generated static app; removed the disconnected legacy plain-text printing code and stylesheet. README now documents clean install/build/test/serve, client-side data handling, browser capabilities, unsupported EPUB cases, estimates, download limitations, and the `/repo/` Pages restriction.
+- Problem description: the roadmap enumerated the workflows and release checks. Rating: 6/6.
+- Ambiguity: none blocking; scope was a final audit, with no request to expand hosting features. Rating: 6/6.
+- Markdown context: the architecture and handoff documented the static boundary and remaining browser limitations. Rating: 6/6.
+- Validation: re-ran `npm test` (127 passed, 0 failed) and `npm run build` (success). `npm run serve` returned all pages/assets and rejected POST. Browser checks passed EPUB 3/2 generation and downloads, malformed EPUB feedback, manual preview and PDF export, custom image persistence across reload, no external requests during EPUB processing, and small/medium/large viewport button and spacing checks. In-browser EPUB generation and reparsing passed for 2.7 KiB, 1 MiB, and 20 MiB fixtures; the untouched resource in medium/large fixtures retained its checksum and compressed size. Storage fallback, invalid PDF dimensions, missing overlay behavior and large chapter workloads are covered by unit tests. No external EPUB validator or comprehensive Firefox/Safari matrix was available.
+
+## Step 12.0 verification follow-up
+
+- The small/medium/large EPUB fixture requirement is now directly verified in the browser, including preservation of untouched resource metadata/content checksums in the larger cases. The release step was already marked complete; no feature or code change was necessary.
+- Problem description: clear and bounded to final acceptance review. Rating: 6/6.
+- Ambiguity: none; the roadmap states the required fixture sizes/categories and generation outcomes. Rating: 6/6.
+- Markdown context: PLAN.md, NEXT.md, and the static-app/privacy guidance provided sufficient context. Rating: 6/6.

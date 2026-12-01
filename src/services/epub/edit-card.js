@@ -1,5 +1,6 @@
 import { relativeEpubPath } from "./edit-paths.js";
 import { EpubParseError } from "./errors.js";
+import { cardShadowColor } from "../../../public/scripts/card-shadow.js";
 
 const XHTML = "http://www.w3.org/1999/xhtml";
 const SVG = "http://www.w3.org/2000/svg";
@@ -39,10 +40,11 @@ export function createSeparatorCard(document, boundary, design, assets, id, epub
     preserveAspectRatio: "xMidYMid slice",
   }));
   const overlayHeight = 600 * 419.25 / 297.75;
+  const shadow = `filter:drop-shadow(3.125px 3.125px 9.375px ${cardShadowColor(design.color)})`;
   const overlay = image(document, boundary.path, assets.overlay, {
     x: "200", y: String((height - overlayHeight) / 2),
     width: "600", height: String(overlayHeight), opacity: String(design.opacity),
-    style: "filter:drop-shadow(6px 6px 6px black)",
+    style: shadow,
   });
   svg.appendChild(overlay);
   const range = boundary.firstDay !== boundary.lastDay;
@@ -50,7 +52,7 @@ export function createSeparatorCard(document, boundary, design, assets, id, epub
     x: "500", y: String(height / 2), "text-anchor": "middle", "dominant-baseline": "central",
     "font-family": "Georgia, serif", "font-weight": "900",
     "font-size": range ? "100" : "180", fill: design.color,
-    opacity: String(design.opacity), style: "filter:drop-shadow(6px 6px 6px black)",
+    opacity: String(design.opacity), style: shadow,
   });
   number.textContent = range ? `${boundary.firstDay}–${boundary.lastDay}` : String(boundary.firstDay);
   svg.appendChild(number);

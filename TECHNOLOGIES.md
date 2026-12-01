@@ -9,6 +9,7 @@ This file lists the project's selected technologies and their expected use. Ask 
 - **PNG** — built-in and user-uploaded divider artwork, composited in the browser and embedded in generated EPUB/PDF output.
 - **SVG and canvas** — a monochrome SVG overlay is recolored in the browser; canvas samples local artwork to choose an automatic contrasting color.
 - **IndexedDB** — browser-local storage for custom divider image blobs and original EPUB files associated with persistent saved divisions; cookies and localStorage must not contain these bytes.
+- **pdf-lib** — browser-local A4 PDF composition; the static build copies the browser bundle into `dist/`.
 
 Localization uses in-project translation dictionaries and the browser's `lang` cookie; do not add a localization library unless a future requirement justifies it.
 
